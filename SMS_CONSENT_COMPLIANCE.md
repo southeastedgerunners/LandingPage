@@ -12,11 +12,11 @@ Both customer-facing forms now include explicit SMS opt-in checkboxes with compl
 
 1. **CallRequestModal** (`src/components/CallRequestModal.tsx`)
    - Quick "Request a Call" form
-   - SMS consent required to submit
+   - SMS consent is optional
 
 2. **IntakeFormModal** (`src/components/IntakeFormModal.tsx`)
    - Full "Business Intake" form
-   - SMS consent required to submit
+   - SMS consent is optional
 
 ### Consent Language
 
@@ -35,8 +35,8 @@ This language satisfies Twilio requirements by explicitly stating:
 ### Validation
 
 - Checkbox is **NOT pre-checked** (unchecked by default)
-- Checkbox is **required** to submit the form
-- Submit button is **disabled** until consent is confirmed
+- Checkbox is **optional**: the form sends with or without it. Twilio rejects campaigns whose form doesn't let people decline texts ([error 30931](https://www.twilio.com/docs/api/errors/30931))
+- The answer is saved with each lead as `smsConsent`: `yes` or `no`
 - Checkbox state properly resets on successful submission or modal close
 
 ### Styling
@@ -48,8 +48,8 @@ Checkbox styling in `src/components/CallRequestModal.css`:
 
 ### Next Steps for the Lead Pipeline
 
-The lead pipeline is being rebuilt (see `netlify/functions/intake.mjs`). Ensure the new pipeline:
-1. Logs the SMS consent status from form submissions
+Leads are delivered through Netlify Forms, which stores `smsConsent` with each submission. Ensure any later pipeline:
+1. Keeps the SMS consent status from form submissions
 2. Uses this consent flag before sending any SMS messages
 3. Maintains audit trail of consent for compliance documentation
 
@@ -57,10 +57,9 @@ The lead pipeline is being rebuilt (see `netlify/functions/intake.mjs`). Ensure 
 
 To verify compliance:
 1. Open either form modal
-2. Try to submit without checking the SMS consent box → submit button should be disabled
-3. Check the SMS consent box → submit button should become enabled
-4. Submit form → should succeed and display success message
-5. Reopen form → checkbox should be unchecked (reset)
+2. Submit without checking the SMS consent box → should succeed, and the lead in Netlify shows `smsConsent: no`
+3. Reopen form → checkbox should be unchecked (reset)
+4. Submit with the SMS consent box checked → should succeed, and the lead in Netlify shows `smsConsent: yes`
 
 ## Regulatory Notes
 

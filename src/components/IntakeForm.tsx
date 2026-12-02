@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import SmsConsent from './SmsConsent';
 import FormStatus from './FormStatus';
+import Honeypot from './Honeypot';
 import { FieldError, SubmitError, fieldA11y, focusFirstInvalid } from './FormMessages';
 import { RESPONSE_PROMISE } from '../lib/contact';
 import { formatPhone, isCompletePhone } from '../lib/phone';
@@ -24,6 +25,7 @@ const EMPTY = {
   website: '',
   industry: '',
   message: '',
+  'bot-field': '',
 };
 
 const FIELD_ORDER = [
@@ -32,7 +34,6 @@ const FIELD_ORDER = [
   'phone',
   'email',
   'message',
-  'consent',
 ];
 
 function emailError(value: string): string | undefined {
@@ -57,7 +58,6 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
     'phone': isCompletePhone(form.phone) ? undefined : 'Enter a 10‑digit phone number.',
     'email': emailError(form.email),
     'message': form.message.trim() ? undefined : 'Tell us a little about what you need.',
-    'consent': smsConsent ? undefined : 'Check the box so we can text you about your request.',
   };
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
@@ -74,7 +74,12 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
       return;
     }
     setStatus('submitting');
-    const result = await submitLead({ ...form, formType: 'full', source: 'Website Intake Form' });
+    const result = await submitLead('intake', {
+      ...form,
+      smsConsent: smsConsent ? 'yes' : 'no',
+      formType: 'full',
+      source: 'Website Intake Form',
+    });
     setStatus(statusFor(result));
     if (result === 'sent') {
       setForm(EMPTY);
@@ -196,10 +201,11 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
           checked={smsConsent}
           onChange={setSmsConsent}
           disabled={busy}
-          error={show('consent')}
         />
 
-        {(status === 'error' || status === 'unavailable') && <SubmitError unavailable={status === 'unavailable'} />}
+        <Honeypot value={form['bot-field']} onChange={handleChange} />
+
+        {status === 'error' && <SubmitError />}
 
         <button type="submit" className="cta-button lead-form__submit" aria-disabled={busy || undefined}>
           {busy ? 'Sending…' : 'Send intake form'}

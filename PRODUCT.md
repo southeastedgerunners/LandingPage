@@ -16,8 +16,8 @@ SouthEast EdgeRunners builds websites and n8n workflow automations (plus AI inte
 A local builder who makes both the website and the automations behind it, so a small business gets one partner for its online presence and its back-office workflows. (Further differentiation not yet confirmed.)
 
 ## Operating Context
-- Leads arrive through two forms: a short "Request a Call" form (name, phone) and a fuller "Free Business Intake" form. Both post to a Netlify function (`netlify/functions/intake.mjs`).
-- Both forms require SMS consent. Their wording, and the Privacy Policy and Terms pages, exist for Twilio/A2P compliance and must stay intact (see `SMS_CONSENT_COMPLIANCE.md`). `/contact` and `/quick-contact` render the same forms as standalone pages for compliance review.
+- Leads arrive through two forms: a short "Request a Call" form (name, phone) and a fuller "Free Business Intake" form. Both deliver through Netlify Forms, which reads the hidden static forms in `index.html` when the site is built.
+- Both forms offer an optional SMS consent checkbox, unchecked by default, and save the answer with each lead as `smsConsent` yes or no. The consent wording, and the Privacy Policy and Terms pages, exist for Twilio/A2P compliance and must stay intact (see `SMS_CONSENT_COMPLIANCE.md`). `/contact` and `/quick-contact` render the same forms as standalone pages for compliance review.
 - A Tawk.to live-chat widget loads on every page.
 - Hosted on Netlify as a Vite + React + TypeScript SPA.
 

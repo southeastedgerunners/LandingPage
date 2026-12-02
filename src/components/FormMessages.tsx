@@ -1,4 +1,3 @@
-import { RESPONSE_PROMISE } from '../lib/contact';
 import EmailLink from './EmailLink';
 
 /** Inline message under a field that failed validation. Linked from the field by aria-describedby. */
@@ -11,19 +10,11 @@ export function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-/**
- * Shown when a request doesn't go through. Names the problem and a way around it.
- * "unavailable" means the server told us online requests aren't connected yet.
- */
-export function SubmitError({ unavailable = false }: { unavailable?: boolean }) {
-  const email = <EmailLink />;
+/** Shown when a request doesn't go through. Names the problem and a way around it. */
+export function SubmitError() {
   return (
     <p className="lead-form__error" role="alert">
-      {unavailable ? (
-        <>Online requests aren’t connected yet, so this wasn’t sent. Please email us at {email} and we’ll reply {RESPONSE_PROMISE}.</>
-      ) : (
-        <>We couldn’t send that. Check your connection and try again, or email us at {email}.</>
-      )}
+      We couldn’t send that. Check your connection and try again, or email us at <EmailLink />.
     </p>
   );
 }

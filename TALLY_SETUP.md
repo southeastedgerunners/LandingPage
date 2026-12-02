@@ -1,6 +1,6 @@
 # Tally.so Form Setup
 
-> **Note (2026-11-23):** the lead pipeline is being rebuilt and the old n8n webhook flow has been removed. The webhook steps below describe the old setup and need updating once the new pipeline exists.
+> **Note (2026-11-23):** the old n8n webhook flow has been removed, so the webhook steps below describe the old setup. The website's forms now deliver through Netlify Forms and also send `smsConsent` (yes or no), which this Tally spec doesn't include.
 
 This document specifies how to configure your Tally.so form so it sends the same data structure as the website's "Request a Call" modal.
 

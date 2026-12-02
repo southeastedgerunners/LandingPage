@@ -8,7 +8,7 @@ Every spot on the site that is waiting for real content or a rebuilt system.
 Find them all with:
 
 ```sh
-grep -rn "TODO(\|<Placeholder" src netlify
+grep -rn "TODO(\|<Placeholder" src
 ```
 
 The "From" column refers to the numbered items in the housekeeping request of 2026-11-23.
@@ -17,7 +17,6 @@ The "From" column refers to the numbered items in the housekeeping request of 20
 
 | What | File | What goes there | From |
 |---|---|---|---|
-| Lead pipeline | `netlify/functions/intake.mjs` (top of file) | The rebuilt lead delivery. Right now **no lead is delivered anywhere**: POST returns `503 { delivered: false, reason: 'lead-pipeline-not-connected' }`, nothing is stored, forwarded or logged, and the forms tell visitors to email instead. Return 200 only once a lead is really accepted downstream. | 2 |
 | Live chat (Tawk.to) | `src/components/TawkWidget.tsx` | Currently renders nothing and loads no script. Restore from `src/components/disabled/TawkWidget.disabled.tsx` (and its `.css`) after testing in a real browser; the note at the top of that file explains how. | 4 |
 
 ## Legal wording

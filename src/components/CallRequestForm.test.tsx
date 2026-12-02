@@ -2,9 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import CallRequestForm from './CallRequestForm';
 
-function fillValidForm() {
+function fillTextFields() {
   fireEvent.change(screen.getByLabelText('Your Name'), { target: { value: 'Dana' } });
   fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '6065551234' } });
+}
+
+function fillValidForm() {
+  fillTextFields();
   fireEvent.click(screen.getByRole('checkbox'));
 }
 
@@ -40,7 +44,7 @@ describe('CallRequestForm', () => {
     expect(phone.getAttribute('aria-invalid')).toBe('true');
     expect(document.getElementById(phone.getAttribute('aria-describedby')!)?.textContent)
       .toBe('Enter a 10‑digit phone number.');
-    expect(screen.getByRole('checkbox').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByRole('checkbox').getAttribute('aria-invalid')).toBeNull();
     expect(screen.getByLabelText('Your Name').getAttribute('aria-invalid')).toBeNull();
     expect(document.activeElement).toBe(phone);
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -72,14 +76,55 @@ describe('CallRequestForm', () => {
     expect(screen.getByLabelText<HTMLInputElement>('Your Name').value).toBe('Dana');
   });
 
-  it('says plainly that nothing was sent while the lead pipeline is not connected', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 503 }));
+  it('shows the failure alert with the email fallback and no success screen on a 404 (Netlify does not know the form)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
     render(<CallRequestForm headingId="h" onDone={() => {}} />);
     fillValidForm();
     fireEvent.click(submitButton());
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toMatch(/aren’t connected yet, so this wasn’t sent/);
+    expect(alert.textContent).toMatch(/couldn’t send that/);
     expect(alert.querySelector('a')?.getAttribute('href')).toBe('mailto:southeast.edgerunners@gmail.com');
     expect(screen.queryByRole('heading', { name: /call you soon/i })).toBeNull();
+  });
+
+  it('starts with the text-message box unchecked and not required', () => {
+    render(<CallRequestForm headingId="h" onDone={() => {}} />);
+    const checkbox = screen.getByRole<HTMLInputElement>('checkbox');
+    expect(checkbox.checked).toBe(false);
+    expect(checkbox.required).toBe(false);
+  });
+
+  it('sends without text-message consent when the box is left unchecked', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchSpy);
+    render(<CallRequestForm headingId="h" onDone={() => {}} />);
+    fillTextFields();
+    fireEvent.click(submitButton());
+    expect(await screen.findByRole('heading', { name: /call you soon/i })).toBeTruthy();
+    expect(new URLSearchParams(fetchSpy.mock.calls[0][1].body).get('smsConsent')).toBe('no');
+  });
+
+  it('sends text-message consent when the box is checked', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchSpy);
+    render(<CallRequestForm headingId="h" onDone={() => {}} />);
+    fillTextFields();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(submitButton());
+    expect(await screen.findByRole('heading', { name: /call you soon/i })).toBeTruthy();
+    expect(new URLSearchParams(fetchSpy.mock.calls[0][1].body).get('smsConsent')).toBe('yes');
+  });
+
+  it('keeps the bot-field out of sight and sends whatever a bot puts in it', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchSpy);
+    render(<CallRequestForm headingId="h" onDone={() => {}} />);
+    const trap = screen.getByLabelText('Leave this field empty');
+    expect(trap.closest('[hidden]')).not.toBeNull();
+    fillTextFields();
+    fireEvent.change(trap, { target: { value: 'spam' } });
+    fireEvent.click(submitButton());
+    expect(await screen.findByRole('heading', { name: /call you soon/i })).toBeTruthy();
+    expect(new URLSearchParams(fetchSpy.mock.calls[0][1].body).get('bot-field')).toBe('spam');
   });
 });

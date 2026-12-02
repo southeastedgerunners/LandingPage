@@ -3,8 +3,6 @@ interface Props {
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
-  /** Shown under the checkbox after a send attempt without consent. */
-  error?: string;
 }
 
 /**
@@ -12,19 +10,20 @@ interface Props {
  * The wording is a Twilio/A2P compliance artifact (see SMS_CONSENT_COMPLIANCE.md):
  * change its presentation freely, but not its text without review.
  */
-function SmsConsent({ id, checked, onChange, disabled, error }: Props) {
+function SmsConsent({ id, checked, onChange, disabled }: Props) {
   return (
     <div className="consent-group">
+      <span id={`${id}-label`} className="consent-group__label">
+        Text messages <span className="field__optional">(optional)</span>
+      </span>
       <div className="consent">
         <input
           id={id}
           type="checkbox"
           checked={checked}
           onChange={e => onChange(e.target.checked)}
-          required
           disabled={disabled}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-describedby={`${id}-label`}
         />
         <label htmlFor={id}>
           I agree to receive SMS messages from SouthEast EdgeRunners regarding my inquiry,
@@ -35,7 +34,6 @@ function SmsConsent({ id, checked, onChange, disabled, error }: Props) {
           </a>
         </label>
       </div>
-      {error && <p id={`${id}-error`} className="field__error">{error}</p>}
     </div>
   );
 }

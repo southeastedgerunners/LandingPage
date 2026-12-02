@@ -1,28 +1,32 @@
-export type SubmitStatus = 'idle' | 'submitting' | 'success' | 'unavailable' | 'error';
+export type LeadFormName = 'call-request' | 'intake';
+
+export type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error';
 
 /**
- * - sent: the server accepted the lead.
- * - not-connected: the server says the lead pipeline isn't set up (503 from the
- *   placeholder in netlify/functions/intake.mjs). Nothing was delivered.
- * - failed: any other error response, a network failure, or no answer in time.
+ * - sent: Netlify accepted the lead.
+ * - failed: any error response, a network failure, or no answer in time.
  */
-export type SubmitResult = 'sent' | 'not-connected' | 'failed';
+export type SubmitResult = 'sent' | 'failed';
 
 const TIMEOUT_MS = 15000;
 
-/** Posts a lead to the intake Netlify function. Gives up after 15 seconds. */
-export async function submitLead(payload: Record<string, string>): Promise<SubmitResult> {
+/**
+ * Posts a lead to Netlify Forms. Gives up after 15 seconds.
+ *
+ * Only a 2xx counts as sent: Netlify answers 404 when it has no form by that name
+ * (observed 2026-12-02 on the live site and a deploy preview).
+ */
+export async function submitLead(formName: LeadFormName, fields: Record<string, string>): Promise<SubmitResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch('/.netlify/functions/intake', {
+    const res = await fetch('/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ 'form-name': formName, ...fields }).toString(),
       signal: controller.signal,
     });
-    if (res.ok) return 'sent';
-    return res.status === 503 ? 'not-connected' : 'failed';
+    return res.ok ? 'sent' : 'failed';
   } catch {
     return 'failed';
   } finally {
@@ -32,6 +36,5 @@ export async function submitLead(payload: Record<string, string>): Promise<Submi
 
 /** Maps a submit result onto the form's status. */
 export function statusFor(result: SubmitResult): SubmitStatus {
-  if (result === 'sent') return 'success';
-  return result === 'not-connected' ? 'unavailable' : 'error';
+  return result === 'sent' ? 'success' : 'error';
 }

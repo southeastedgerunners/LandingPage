@@ -20,6 +20,29 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Netlify only accepts forms it finds in the deployed HTML, and React renders the real
+         ones in the browser. src/staticForms.test.tsx keeps these fields in sync with them. -->
+    <form name="call-request" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="contactName" />
+      <input type="tel" name="phone" />
+      <input type="text" name="smsConsent" />
+      <input type="text" name="formType" />
+      <input type="text" name="source" />
+      <input type="text" name="bot-field" />
+    </form>
+    <form name="intake" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="contactName" />
+      <input type="text" name="businessName" />
+      <input type="tel" name="phone" />
+      <input type="email" name="email" />
+      <input type="text" name="website" />
+      <input type="text" name="industry" />
+      <textarea name="message"></textarea>
+      <input type="text" name="smsConsent" />
+      <input type="text" name="formType" />
+      <input type="text" name="source" />
+      <input type="text" name="bot-field" />
+    </form>
     <script type="module" src="/src/main.tsx"></script>
     <!-- Live chat (Tawk.to) is disabled for now; see src/components/TawkWidget.tsx -->
   </body>

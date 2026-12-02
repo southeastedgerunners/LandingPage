@@ -69,7 +69,8 @@
   gap: 0.35rem;
 }
 
-.field label {
+.field label,
+.consent-group__label {
   font-size: var(--text-label);
   font-weight: 500;
   color: var(--color-muted);
@@ -123,10 +124,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-}
-
-.consent input[type='checkbox'][aria-invalid='true'] {
-  border-color: var(--color-error);
 }
 
 .field input:read-only,

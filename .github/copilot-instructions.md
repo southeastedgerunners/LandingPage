@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This repository is the SouthEast EdgeRunners marketing site for a business automation company. The app is a React + TypeScript + Vite frontend deployed to Netlify. Lead capture goes through a Netlify function that is currently a placeholder (see Lead capture below).
+This repository is the SouthEast EdgeRunners marketing site for a business automation company. The app is a React + TypeScript + Vite frontend deployed to Netlify. Lead capture goes through Netlify Forms (see Lead capture below).
 
 The homepage messaging should stay aligned with the business described in `instructions.md`: workflow automation with n8n, AI applications, website creation, Facebook ads, CRM lead routing, and automated text follow-up.
 
@@ -29,13 +29,12 @@ npm run preview
 - `src/components/CallRequestForm.tsx` and `src/components/IntakeForm.tsx` own the lead forms; `Modal.tsx` wraps them in a native `<dialog>`.
 - `src/pages/PrivacyPolicyPage.tsx` is a static content page broken into titled sections.
 
-## Lead capture (being rebuilt)
+## Lead capture
 
-**The lead pipeline is being rebuilt. Leads are not delivered anywhere yet.**
-
-- Both forms (`src/components/CallRequestForm.tsx`, `src/components/IntakeForm.tsx`) POST to `/.netlify/functions/intake`.
-- `netlify/functions/intake.mjs` is a placeholder: it stores and forwards nothing and answers `503 { delivered: false }`. The forms show "Online requests aren't connected yet" with the contact email instead of a success screen.
-- The old direct-to-n8n webhook flow and its environment variable were removed. No environment variables are needed right now.
+- Both forms (`src/components/CallRequestForm.tsx`, `src/components/IntakeForm.tsx`) POST URL-encoded data to `/` through `src/lib/submitLead.ts`. Netlify Forms stores the lead and sends the notification email. Netlify Forms doesn't accept JSON.
+- Netlify finds the forms by reading `index.html` at build time, so `index.html` holds a hidden static copy of each form. When you add, rename or remove a field, change both. A test fails if they differ.
+- The SMS consent checkbox is optional and unchecked by default. Each lead saves the answer as `smsConsent`: `yes` or `no`.
+- No environment variables are needed right now.
 
 ## Styling
 

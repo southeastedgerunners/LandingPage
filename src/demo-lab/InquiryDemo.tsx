@@ -161,7 +161,8 @@ function InquiryDemo({ gateway: given }: Props) {
               onClick={() => setView(which)}
               onKeyDown={onTabKey}
             >
-              {which === 'customer' ? 'Customer’s view' : 'Owner’s view'}
+              {which === 'customer' ? 'Customer' : 'Owner'}
+              <span className="lab__tab-more">’s view</span>
               {which === 'owner' && newLeadId && !worked && (
                 <span className="lab__badge"><span className="visually-hidden">, 1 new lead</span></span>
               )}

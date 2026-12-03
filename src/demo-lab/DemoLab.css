@@ -163,6 +163,27 @@
   transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 
+/* Below 361px the tabs read "Customer" and "Owner"; screen readers still hear the full name. */
+.lab__tab-more {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 361px) {
+  .lab__tab-more {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    margin-left: -0.5rem;
+  }
+}
+
 .lab__tab[aria-selected='true'] {
   background: var(--color-wash-strong);
   color: var(--color-text);

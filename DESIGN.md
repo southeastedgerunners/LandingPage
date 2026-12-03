@@ -234,9 +234,9 @@ Small, firm corners. 2px checkboxes, 4px small controls and error boxes, 6px but
 - Forms use blue and Error Red only. No orange, no pink.
 
 ### Navigation
-- **Header.** The logo lockup on the left, the compact call button on the right. From 901px the section links sit between them, in Ash at Small size (weight 550, 44px tall), turning Chalk on hover.
+- **Header.** The logo lockup on the left, the compact call button on the right from 561px. From 901px the Main links (the four sections and Demo Lab) sit between them, in Ash at Small size (weight 550, 44px tall, never wrapping), turning Chalk on hover. Below 901px a bordered **Menu** button opens the same Main nav as a full-width list of 48px rows under the header. It closes on Escape, which returns focus to the button, and on any navigation.
 - **Footer.** Above a hairline. Contact details, then a "Site" nav and a "Legal" nav at every width. Footer links are Ash with a hairline underline and turn blue on hover.
-- **One table.** Header and footer section links both come from `homeSections` in `src/content/homePage.ts`. A new section gets a nav link by adding it there.
+- **One table.** Header and footer section links both come from `homeSections` in `src/content/homePage.ts`. A new section gets a nav link by adding it there. Demo Lab is a route, not a section, so it is added after them in both navs.
 
 ### Dialogs
 - Native `<dialog>` with `showModal()`. Focus moves to the first field, the background is inert, Escape closes, and focus returns to the trigger. Content stays mounted while closed, so an accidental close never loses typing. A form resets only after a successful send. Opens with a 180ms rise, and reduced motion gets a fade only. Below 561px the intake dialog is a full-screen sheet with its close button pinned in the corner. The short call dialog stays a centered box.
@@ -249,6 +249,18 @@ Small, firm corners. 2px checkboxes, 4px small controls and error boxes, 6px but
 
 ### Thread
 - The worked example's thread carries on through the page. The three process steps reuse it, vertical on phones and running along the top from 721px, with an orange marker on step 1, blue on step 2 and the larger pink marker on step 3. The closing panel ends the thread with the same pink square above its heading. The closing panel has no colored edge.
+
+### Demo Lab
+- `/demo-lab` shows two worlds side by side, and the contrast is the point.
+  - **The customer's view** is Blackbriar Detail Co.'s website, in Blackbriar's own look. It has warm ivory paper, ink, deep racing green actions and brass prices. The wordmark is Archivo at 125% width, and the inputs have firm 2px corners. It sits in a thin browser frame with a `.example` address, and it sets `color-scheme: light` so native controls draw light.
+  - **The owner's view** is a lead desk in this site's own foundations, labelled **Simulated**.
+- **Demo helpers.** The **Fill with sample details** button is a dashed blue chip, so it reads as part of the demo, not of Blackbriar's form. The "What just happened" panel is Graphite inside the ivory site, for the same reason.
+- **The accent grammar carries into the desk.** Status markers are orange for New (it waits on the owner), blue for Contacted and Quoted, pink for Booked, and Ash for Lost. The lead's history reuses the thread with square markers. A request that just arrived slides in with a short blue wash, and reduced motion skips it.
+- **Layout.**
+  - Below 1024px the two views are tabs. After sending, a **See the owner's view** button moves focus to the new lead.
+  - From 1024px the views sit side by side, and the customer's view stays pinned in place while the owner's side scrolls.
+  - Each panel lays itself out with container queries, so it adapts to its own width rather than the screen's.
+- **Tokens.** Blackbriar's colors are the `--bb-*` tokens in `src/index.css`. `src/palette.test.mjs` checks their contrast.
 
 ### Sample sites index
 - The static `/samples/` index uses the same foundations (Graphite, Raised Charcoal, Chalk, Ash, Hairline, blue, pink, Archivo, the logo lockup and the primary button) through its own small stylesheet, `public/samples/style.css`. Preview names turn blue on hover and focus, and its closing panel holds the call action.

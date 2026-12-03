@@ -30,8 +30,9 @@ function CustomerSite({ phase, sentName, onSubmit, onSendAnother, onShowOwner }:
   const busy = phase === 'sending';
 
   useEffect(() => {
-    if (phase === 'sent') doneHeading.current?.focus();
-  }, [phase]);
+    // Side by side, the demo scrolls both views into place itself, so focus must not scroll.
+    if (phase === 'sent') doneHeading.current?.focus({ preventScroll: !onShowOwner });
+  }, [phase, onShowOwner]);
 
   const errors: Record<(typeof FIELD_ORDER)[number], string | undefined> = {
     name: form.name.trim() ? undefined : 'Enter your name.',
@@ -87,7 +88,7 @@ function CustomerSite({ phase, sentName, onSubmit, onSendAnother, onShowOwner }:
         {phase === 'sent' ? (
           <div className="bb__done">
             <h4 ref={doneHeading} tabIndex={-1}>Thanks, {sentName?.split(' ')[0]}. We have your request.</h4>
-            <p>We’ll text or call within a few hours with a time and a price.</p>
+            <p>We’ll text or call within one business day with a price range and a drop-off time.</p>
             <div className="lab-handoff">
               <p className="lab-handoff__title">What just happened</p>
               <p>

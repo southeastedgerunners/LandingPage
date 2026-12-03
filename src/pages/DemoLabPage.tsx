@@ -27,7 +27,8 @@ function DemoLabPage() {
         </p>
       </header>
 
-      <section className="demo-lab__demo" aria-labelledby="inquiry-title">
+      {/* A contact region, so the real call bar stays out of the way of the practice form. */}
+      <section className="demo-lab__demo" aria-labelledby="inquiry-title" {...contactRegion}>
         <div className="demo-lab__heading">
           <h2 id="inquiry-title">A website request, straight into the owner’s lead list</h2>
           <p>

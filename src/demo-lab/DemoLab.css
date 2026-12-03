@@ -32,7 +32,8 @@
 .demo-lab__notice {
   margin: 0;
   padding: 0.85rem 1rem;
-  border-left: 2px solid var(--color-accent-warm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-field);
   background: var(--color-wash);
   font-size: var(--text-small);
   color: var(--color-muted);
@@ -938,6 +939,10 @@
 
 .desk__tasks ul {
   margin-bottom: 0.25rem;
+}
+
+.desk__tasks .text-link {
+  text-align: left;
 }
 
 .desk__task {

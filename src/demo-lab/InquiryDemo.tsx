@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import CustomerSite, { type SendPhase } from './CustomerSite';
 import OwnerDesk from './OwnerDesk';
 import { browserGateway, type LeadsGateway, type OwnerChange } from './gateway';
-import type { Lead, LeadRequest } from './leads';
+import { STATUS_LABELS, type Lead, type LeadRequest } from './leads';
 
 type View = 'customer' | 'owner';
 
@@ -31,6 +31,22 @@ function useNow(everyMs = 30000) {
   return now;
 }
 
+/** What a screen reader hears after an owner change, since the desk updates in place. */
+function describeChange(change: OwnerChange, leads: Lead[]): string {
+  const lead = leads.find((l) => l.id === change.leadId);
+  const name = lead?.name ?? 'The lead';
+  switch (change.type) {
+    case 'statusChanged':
+      return `${name} marked ${STATUS_LABELS[change.status]}.`;
+    case 'noteAdded':
+      return `Note saved on ${name}’s lead.`;
+    case 'taskAdded':
+      return `Follow-up added: ${change.title}.`;
+    case 'taskToggled':
+      return lead?.tasks.find((t) => t.id === change.taskId)?.doneAt ? 'Follow-up done.' : 'Follow-up reopened.';
+  }
+}
+
 interface Props {
   gateway?: LeadsGateway;
 }
@@ -52,6 +68,7 @@ function InquiryDemo({ gateway: given }: Props) {
   const [formKey, setFormKey] = useState(0);
   const [focusDetail, setFocusDetail] = useState(false);
   const detailHeading = useRef<HTMLHeadingElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const tabs = useRef<Record<View, HTMLButtonElement | null>>({ customer: null, owner: null });
   const wide = useMatches(WIDE);
   const now = useNow();
@@ -76,6 +93,11 @@ function InquiryDemo({ gateway: given }: Props) {
       setSentName(request.name);
       setPhase('sent');
       setAnnouncement(`Request sent. ${request.name} is now a new lead in the owner’s lead desk.`);
+      if (wide) {
+        // Bring both views' tops on screen, so the new lead is visible beside the confirmation.
+        const smooth = window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches;
+        stage.current?.scrollIntoView?.({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+      }
     } catch {
       setPhase('failed');
     }
@@ -83,7 +105,9 @@ function InquiryDemo({ gateway: given }: Props) {
 
   async function change(ownerChange: OwnerChange) {
     try {
-      setLeads(await gateway.change(ownerChange));
+      const next = await gateway.change(ownerChange);
+      setLeads(next);
+      setAnnouncement(describeChange(ownerChange, next));
       if (ownerChange.leadId === newLeadId) setWorked(true);
     } catch {
       setAnnouncement('The demo couldn’t save that change. Try again.');
@@ -171,7 +195,7 @@ function InquiryDemo({ gateway: given }: Props) {
         </div>
       )}
 
-      <div className="lab__stage">
+      <div className="lab__stage" ref={stage}>
         <section className="lab__panel lab__panel--customer" {...panel('customer')}>
           <h3 id="lab-customer-title" className="lab__panel-title">Customer’s view</h3>
           <CustomerSite

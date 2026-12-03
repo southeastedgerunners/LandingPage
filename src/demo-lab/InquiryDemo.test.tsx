@@ -61,6 +61,20 @@ describe('website inquiry demo', () => {
     expect(within(owner).getAllByRole('listitem')[0].textContent).toContain('Booked');
   });
 
+  it('tells screen reader users what each owner change did', async () => {
+    await setup();
+    await sendSample();
+    await user.click(screen.getByRole('button', { name: 'See the owner’s view' }));
+    const owner = screen.getByRole('tabpanel', { name: /Owner’s view/ });
+
+    await user.click(within(owner).getByRole('radio', { name: 'Booked' }));
+    expect(screen.getByRole('status').textContent).toBe('Jamie Collins marked Booked.');
+
+    await user.click(within(owner).getByRole('button', { name: /Add a follow-up/ }));
+    await user.click(within(owner).getByRole('checkbox', { name: /reminder text/ }));
+    expect(screen.getByRole('status').textContent).toBe('Follow-up done.');
+  });
+
   it('quotes the service’s starting price when the owner marks it Quoted', async () => {
     await setup();
     await sendSample();

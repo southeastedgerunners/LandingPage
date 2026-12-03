@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/samples/detail-1/index.html"
+        ],
+        "createdAt": "2026-12-03T23:20:21.216Z",
+        "reason": "Agent: sections pad with clamp()/var() values the static check can't read; rendered at 320-1440 every section has 20px+ inset (screenshots checked 2026-12-03)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/samples/detail-1/index.html"
+        ],
+        "createdAt": "2026-12-03T23:20:21.247Z",
+        "reason": "Agent: ivory paper is Blackbriar Detail Co.'s identity, shared with the Demo Lab and recorded in DESIGN.md (--bb-paper)"
+      }
+    ]
+  }
+}

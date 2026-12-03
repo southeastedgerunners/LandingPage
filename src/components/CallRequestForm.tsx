@@ -81,7 +81,7 @@ function CallRequestForm({ headingId, headingLevel = 'h2', onDone, doneLabel = '
     <div className="lead-form">
       <div className="lead-form__header">
         <Heading id={headingId}>Request a Call</Heading>
-        <p>Leave your name and number and we’ll call you back {RESPONSE_PROMISE}.</p>
+        <p>Leave your name and number and we’ll call you back {RESPONSE_PROMISE}. The first call is free.</p>
       </div>
 
       <form className="lead-form__fields" onSubmit={handleSubmit} noValidate>

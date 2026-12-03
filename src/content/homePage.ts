@@ -31,7 +31,7 @@ export const exampleSteps: ExampleStep[] = [
   {
     time: '4:58 PM',
     event: 'Booked',
-    detail: 'Thursday, 9:00 AM. On your calendar, in your CRM, reminder scheduled.',
+    detail: 'Thursday, 9:00 AM. On\u00a0your calendar, in your CRM, reminder scheduled.',
     tone: 'outcome',
   },
 ];

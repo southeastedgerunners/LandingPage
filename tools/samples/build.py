@@ -64,7 +64,7 @@ def page(title, body, description):
 {body}
 <footer class="site-foot">
   <p>{FOOTNOTE}</p>
-  <p>Designed by <a href="/">SouthEast EdgeRunners</a>.</p>
+  <p>Designed by <a href="/">SouthEast EdgeRunners</a>. <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms and Conditions</a></p>
 </footer>
 </body>
 </html>

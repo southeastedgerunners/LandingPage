@@ -124,18 +124,19 @@
 /* The one authored moment: the log plays out once, the way the evening would,
    when it scrolls into view (HomePage sets data-log). Without data-log it shows complete. */
 @media (prefers-reduced-motion: no-preference) {
-  .example[data-log='waiting'] .example__step {
+  /* The first entry shows while waiting, so a panel peeking above the fold isn't empty. */
+  .example[data-log='waiting'] .example__step:not(:first-child) {
     opacity: 0;
   }
 
-  .example[data-log='playing'] .example__step {
+  .example[data-log='playing'] .example__step:not(:first-child) {
     animation: log-line 480ms var(--ease-out) backwards;
-    animation-delay: calc(150ms + var(--step) * 520ms);
+    animation-delay: calc(150ms + (var(--step) - 1) * 520ms);
   }
 
   .example[data-log='playing'] .example__step--outcome::after {
     animation: log-outcome 360ms var(--ease-out) backwards;
-    animation-delay: calc(300ms + var(--step) * 520ms);
+    animation-delay: calc(300ms + (var(--step) - 1) * 520ms);
   }
 }
 
@@ -505,8 +506,8 @@
 
 .about__facts .inline-link {
   display: inline-block;
-  padding-block: 0.4rem;
-  margin-block: -0.4rem;
+  padding-block: 0.7rem;
+  margin-block: -0.7rem;
 }
 
 /* ── Closing call to action ── */

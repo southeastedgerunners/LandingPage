@@ -39,7 +39,6 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid var(--hairline);
 }
 
 /* The studio's logo lockup, as in the main site header. */

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Modal from '../components/Modal';
 import IntakeForm from '../components/IntakeForm';
 import { useCallRequest } from '../components/CallRequestContext';
@@ -13,6 +14,7 @@ import {
   serviceGroups,
   steps,
   sampleSites,
+  demoLab,
   homeSections,
 } from '../content/homePage';
 import { FOUNDER_NAME, RESPONSE_PROMISE, SERVICE_AREA } from '../lib/contact';
@@ -135,6 +137,14 @@ function HomePage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="lab-teaser" aria-labelledby="lab-teaser-title">
+          <div className="lab-teaser__copy">
+            <h2 id="lab-teaser-title">{demoLab.title}</h2>
+            <p>{demoLab.lead}</p>
+          </div>
+          <Link className="lab-teaser__link" to={demoLab.href}>{demoLab.linkLabel}</Link>
         </section>
 
         {/* The samples are static pages in public/samples, so these are plain links that leave the app router. */}

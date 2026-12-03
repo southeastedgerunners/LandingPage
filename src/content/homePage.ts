@@ -110,6 +110,13 @@ export const steps: Step[] = [
   },
 ];
 
+export const demoLab = {
+  title: 'Try it before you call',
+  lead: 'Send a request from a sample detailing shop’s website, then switch to the owner’s side and see it waiting in the lead desk. It takes about a minute, and nothing is sent.',
+  linkLabel: 'Open the Demo Lab',
+  href: '/demo-lab',
+};
+
 export const sampleSites = {
   title: 'See the kind of site we build',
   lead: 'Seven sample sites for made-up local shops, salons and farms. Each one has its own look, and each one works on a phone first.',

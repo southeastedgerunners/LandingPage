@@ -1,4 +1,5 @@
-import { Link, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import TawkWidget from './TawkWidget';
 import RouteChange from './RouteChange';
 import PhoneCallBar from './PhoneCallBar';
@@ -26,22 +27,55 @@ function SectionLinks({ className }: { className: string }) {
   ));
 }
 
+/** Below 901px the main links sit behind a Menu button; wider, they show in the header. */
+function useSiteMenu() {
+  const [open, setOpen] = useState(false);
+  const { key } = useLocation();
+  useEffect(() => setOpen(false), [key]);
+  return { open, setOpen };
+}
+
 function Layout() {
+  const menu = useSiteMenu();
   return (
     <CallRequestProvider>
       <div className="app-shell">
         <a className="skip-link" href="#main">Skip to content</a>
 
-        <header className="site-header">
+        <header
+          className="site-header"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && menu.open) {
+              menu.setOpen(false);
+              document.getElementById('site-menu-button')?.focus();
+            }
+          }}
+        >
           <Link to="/" className="brand">
             <img src={logoMark} alt="" className="brand__mark" width="40" height="40" />
             <span className="brand__name">
               SouthEast <span className="brand__line">EdgeRunners</span>
             </span>
           </Link>
-          <nav className="site-nav" aria-label="Main">
+          <nav
+            id="site-nav"
+            className="site-nav"
+            aria-label="Main"
+            data-open={menu.open}
+          >
             <SectionLinks className="site-nav__link" />
+            <Link to="/demo-lab" className="site-nav__link">Demo Lab</Link>
           </nav>
+          <button
+            id="site-menu-button"
+            type="button"
+            className="site-menu-button"
+            aria-expanded={menu.open}
+            aria-controls="site-nav"
+            onClick={() => menu.setOpen(!menu.open)}
+          >
+            {menu.open ? 'Close' : 'Menu'}
+          </button>
           <HeaderCallButton />
         </header>
 
@@ -61,6 +95,7 @@ function Layout() {
           <div className="footer__navs">
             <nav className="footer__nav" aria-label="Site">
               <SectionLinks className="footer__link" />
+              <Link to="/demo-lab" className="footer__link">Demo Lab</Link>
             </nav>
             <nav className="footer__nav" aria-label="Legal">
               <Link to="/privacy" className="footer__link">Privacy Policy</Link>

@@ -123,6 +123,63 @@
 
 /* The one authored moment: the log plays out once, the way the evening would,
    when it scrolls into view (HomePage sets data-log). Without data-log it shows complete. */
+
+/* ── Demo Lab teaser ── */
+.lab-teaser {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 0.75rem + 2.5vw, 2.25rem);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background: var(--color-elevated);
+}
+
+.lab-teaser__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.lab-teaser h2 {
+  font-size: var(--text-subheading);
+}
+
+.lab-teaser p {
+  margin: 0;
+  color: var(--color-muted);
+  max-width: var(--measure);
+}
+
+.lab-teaser__link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-control);
+  color: var(--color-accent);
+  font-size: var(--text-small);
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.lab-teaser__link::after {
+  content: '→';
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.lab-teaser__link:hover {
+  background: var(--color-accent-wash);
+}
+
+.lab-teaser__link:hover::after {
+  transform: translateX(3px);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* The first entry shows while waiting, so a panel peeking above the fold isn't empty. */
   .example[data-log='waiting'] .example__step:not(:first-child) {
@@ -570,6 +627,17 @@
 }
 
 @media (min-width: 721px) {
+  .lab-teaser {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+
+  .lab-teaser__link {
+    align-self: center;
+  }
+
   .samples {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);

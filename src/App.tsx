@@ -5,6 +5,7 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsPage from './pages/TermsPage';
 import QuickContactPage from './pages/QuickContactPage';
 import ContactPage from './pages/ContactPage';
+import DemoLabPage from './pages/DemoLabPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
         <Route path="terms" element={<TermsPage />} />
         <Route path="quick-contact" element={<QuickContactPage />} />
         <Route path="contact" element={<ContactPage />} />
+        <Route path="demo-lab" element={<DemoLabPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

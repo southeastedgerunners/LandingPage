@@ -100,7 +100,30 @@ describe('site navigation', () => {
     renderAt('/');
     const labels = (name: string) =>
       within(screen.getByRole('navigation', { name })).getAllByRole('link').map(link => link.textContent);
-    expect(labels('Site')).toEqual(['Services', 'How it works', 'Sample sites', 'About']);
+    expect(labels('Site')).toEqual(['Services', 'How it works', 'Sample sites', 'About', 'Demo Lab']);
     expect(labels('Main')).toEqual(labels('Site'));
+  });
+
+  it('opens and closes the phone menu, and closes it after a link is followed', () => {
+    renderAt('/privacy');
+    const button = screen.getByRole('button', { name: 'Menu' });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.keyDown(button, { key: 'Escape' });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
+
+    fireEvent.click(button);
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Demo Lab' }));
+    expect(screen.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('opens the Demo Lab from the main navigation', () => {
+    renderAt('/');
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Demo Lab' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Try the software before you talk to us.');
+    expect(screen.getByRole('form', { name: /quote request \(practice\)/ })).toBeTruthy();
   });
 });

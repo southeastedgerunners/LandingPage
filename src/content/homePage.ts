@@ -31,7 +31,7 @@ export const exampleSteps: ExampleStep[] = [
   {
     time: '4:58 PM',
     event: 'Booked',
-    detail: 'Thursday, 9:00 AM. On\u00a0your calendar, in your CRM, reminder scheduled.',
+    detail: 'Thursday, 9:00 AM. On\u00a0your calendar, in your lead list, reminder scheduled.',
     tone: 'outcome',
   },
 ];
@@ -57,17 +57,17 @@ export const serviceGroups: ServiceGroup[] = [
     outcome: 'Get found and look the part',
     summary: 'A place online that brings in work and looks as professional as you are.',
     services: [
-      { name: 'Websites', description: 'Fast, clear sites built to turn visitors into calls.' },
+      { name: 'Websites', description: 'Fast, clear sites built to turn visitors into calls and requests.' },
       { name: 'Branding', description: 'Logo, colors and simple brand guidelines, made by people, not templates.' },
-      { name: 'Facebook ads and lead funnels', description: 'Targeted ads that send new leads straight into your CRM.' },
+      { name: 'Facebook ads', description: 'Ads aimed at the people near you, with every reply landing in your lead list.' },
     ],
   },
   {
     outcome: 'Never let a lead go cold',
     summary: 'Every call, form and message gets an answer, even when you’re busy.',
     services: [
-      { name: 'CRM and auto-texting', description: 'Follow up with every lead by text, automatically, until they book.' },
-      { name: 'Workflow automation', description: 'Custom n8n workflows that connect your tools and handle the repetitive steps.' },
+      { name: 'Lead list and auto-texting', description: 'Every call, form and message lands in one list, and follow-up texts go out until they book.' },
+      { name: 'Workflow automation', description: 'Your apps pass details to each other, so nobody copies the same information twice.' },
     ],
   },
   {

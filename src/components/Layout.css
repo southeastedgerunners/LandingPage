@@ -107,6 +107,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  min-width: 2.75rem;
   font-size: var(--text-small);
   font-weight: 550;
   color: var(--color-muted);
@@ -173,6 +174,7 @@
 
 .footer__link {
   display: inline-block;
+  min-width: 2.75rem;
   padding-block: 0.625rem;
   color: var(--color-muted);
   text-decoration: underline;

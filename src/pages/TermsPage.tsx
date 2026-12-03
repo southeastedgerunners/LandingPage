@@ -89,7 +89,7 @@ function TermsPage() {
           <ul>
             <li>
               <strong>Email:</strong>{' '}
-              <EmailLink className="legal__link" />
+              <EmailLink className="legal__link legal__link--standalone" />
             </li>
             <li>
               <strong>Business:</strong> SouthEast EdgeRunners

@@ -80,6 +80,13 @@
   padding-top: 2rem;
 }
 
+/* On its own line, so it gets a 44px tall hit area without moving the text. */
+.legal__link--standalone {
+  display: inline-block;
+  padding-block: 0.7rem;
+  margin-block: -0.7rem;
+}
+
 .legal__link:hover {
   color: var(--color-text);
 }

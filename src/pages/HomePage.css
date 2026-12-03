@@ -381,7 +381,8 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Two previews on phones, so each is big enough to read; more as the width allows. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
   align-items: start;
 }
@@ -399,7 +400,7 @@
   outline: 1px solid var(--color-border);
 }
 
-.samples__strip li:nth-child(4) {
+.samples__strip li:nth-child(n + 3) {
   display: none;
 }
 
@@ -616,6 +617,14 @@
 
 /* ── Wider screens ── */
 @media (min-width: 561px) {
+  .samples__strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .samples__strip li:nth-child(3) {
+    display: block;
+  }
+
   .hero__actions .cta-button,
   .closing__actions .cta-button {
     width: auto;

@@ -149,8 +149,6 @@ h2 {
 }
 
 .sample {
-  /* No wider than the thumbnail at its max-height, so the caption lines up with the image. */
-  max-width: calc(560px * 390 / 797);
   display: grid;
   gap: 6px;
   color: inherit;
@@ -159,8 +157,8 @@ h2 {
 
 .thumb {
   display: block;
-  aspect-ratio: 390 / 797;
-  max-height: 560px;
+  /* The top of each sample's first phone screen, wide enough to fill its column at every width. */
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 10px;
   background: var(--raised);

@@ -31,16 +31,17 @@
   /* `ch` is the width of "0", wider than an average letter: 60ch holds about 72 characters. */
   --measure: 60ch;
 
-  /* ── Palette (locked: see DESIGN.md, The Locked Palette Rule) ── */
-  --color-background: #2b2b2b;
-  --color-elevated: #353535;
-  --color-text: #e6e6e6;
-  --color-muted: #b6b6b6;
-  --color-accent: #00b5c9;
-  --color-accent-deep: #0078a0;
-  --color-accent-alt: #ff2d8a;
-  --color-accent-alt-deep: #b4005a;
-  --color-error: #ff6b8a;
+  /* ── Palette: Neon Circuit (see DESIGN.md). src/palette.test.mjs checks every contrast pair. ──
+     Graphite and charcoal foundations, faintly cool so they sit with the blue.
+     Accent share by use: blue about 65%, pink about 25%, orange about 10%. */
+  --color-background: #141519;
+  --color-elevated: #1d1f24;
+  --color-text: #eceef2;
+  --color-muted: #a4a9b3;
+  --color-accent: #009dff;
+  --color-accent-alt: #ff2994;
+  --color-accent-warm: #ff6500;
+  --color-error: #ff5c5c;
 
   /* ── Roles derived from the palette ── */
   --color-on-accent: var(--color-background);

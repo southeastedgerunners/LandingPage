@@ -6,30 +6,34 @@
 export const heroTitle = 'Let the busywork run itself.';
 
 export const heroLead =
-  'We build websites and the automations behind them for small businesses in Southeastern Kentucky, set up once and running every day.';
+  'We build websites, automations and custom business software for small businesses in Southeastern Kentucky, set up once and running every day.';
 
 // ── Worked example (illustrative, labelled as such on the page) ───────────────
+
+/** What the marker on the log says: something needs you, a step that ran, or the result. */
+export type ExampleTone = 'alert' | 'step' | 'outcome';
 
 export interface ExampleStep {
   time: string;
   event: string;
   detail: string;
-  outcome?: boolean;
+  tone: ExampleTone;
 }
 
 export const exampleSteps: ExampleStep[] = [
-  { time: '4:55 PM', event: 'Missed call', detail: '(606) 555-0142, while you were on a roof' },
+  { time: '4:55 PM', event: 'Missed call', detail: '(606) 555-0142, while you were on a roof', tone: 'alert' },
   {
     time: '4:55 PM',
     event: 'Text sent automatically',
     detail: '“Sorry we missed you! Reply with a good time and we’ll call you back.”',
+    tone: 'step',
   },
-  { time: '4:58 PM', event: 'Customer replied', detail: '“Tomorrow morning works.”' },
+  { time: '4:58 PM', event: 'Customer replied', detail: '“Tomorrow morning works.”', tone: 'step' },
   {
     time: '4:58 PM',
     event: 'Booked',
     detail: 'Thursday, 9:00 AM. On your calendar, in your CRM, reminder scheduled.',
-    outcome: true,
+    tone: 'outcome',
   },
 ];
 

@@ -165,6 +165,20 @@
   background: var(--color-accent);
 }
 
+/* The accent grammar (DESIGN.md): orange is what needed the owner, blue is the work
+   that ran, pink is how it ended. */
+.example__step--alert::after {
+  background: var(--color-accent-warm);
+}
+
+.example__step--alert .example__event {
+  color: var(--color-accent-warm);
+}
+
+.example__step--outcome .example__event {
+  color: var(--color-accent-alt);
+}
+
 .example__step--outcome::after {
   background: var(--color-accent-alt);
   width: 0.7rem;
@@ -248,8 +262,9 @@
   gap: 1.5rem 2rem;
 }
 
+/* Not blue: blue text on this site means a link. */
 .service dt {
-  color: var(--color-accent);
+  color: var(--color-text);
   font-weight: 650;
   margin-bottom: 0.3rem;
 }
@@ -345,6 +360,10 @@
   line-height: 1;
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;
+}
+
+.process__step:first-child::before {
+  color: var(--color-accent-warm);
 }
 
 .process__step:last-child::before {
@@ -449,7 +468,7 @@
 
 .about__facts dt {
   font-size: var(--text-label);
-  color: var(--color-accent);
+  color: var(--color-muted);
 }
 
 .about__facts dd {

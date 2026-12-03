@@ -89,7 +89,7 @@ function HomePage() {
               {exampleSteps.map((step, i) => (
                 <li
                   key={step.event}
-                  className={step.outcome ? 'example__step example__step--outcome' : 'example__step'}
+                  className={`example__step example__step--${step.tone}`}
                   style={{ '--step': i } as React.CSSProperties}
                 >
                   <time className="example__time">{step.time}</time>

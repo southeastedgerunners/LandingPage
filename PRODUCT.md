@@ -22,7 +22,7 @@ A local builder who makes both the website and the automations behind it, so a s
 - Hosted on Netlify as a Vite + React + TypeScript SPA.
 
 ## Capabilities and Constraints
-- Services offered: workflow automation (n8n), AI applications, website creation, Facebook ads and lead funnels, CRM and auto-texting, branding and visual identity, QuickBooks automation, reputation and review management.
+- Services offered: workflow automation (n8n), AI applications, website creation, custom business software (lead desks, booking tools and owner dashboards, the EdgeDesk products), Facebook ads and lead funnels, CRM and auto-texting, branding and visual identity, QuickBooks automation, reputation and review management.
 - The Job Estimator experiment was removed on 2026-11-23 at the owner's request.
 - Response-time commitment: the company replies to every inquiry within one business day.
 - SMS consent copy, Privacy Policy and Terms content are compliance artifacts: change their presentation freely, but not their substance without review.
@@ -31,7 +31,7 @@ A local builder who makes both the website and the automations behind it, so a s
 - Name: SouthEast EdgeRunners. Logo: `src/assets/SouthEasternEdgeRunners.png`.
 - Founder: Jaron Singley. Service area: Southeastern Kentucky and surrounding areas.
 - Public contact email: southeast.edgerunners@gmail.com.
-- The owner likes the current color palette (dark charcoal with cyan `#00b5c9` and hot pink `#ff2d8a`) and wants it kept by default. New colors may be proposed but are optional.
+- Visual identity: Neon Circuit, set by the owner on 2026-12-03. Electric blue `#009DFF` (about 65% of accent use), neon pink `#FF2994` (about 25%) and cyberpunk orange `#FF6500` (about 10%) on dark graphite and charcoal, with little glow and no gradients or gaming look. It replaces the earlier cyan and pink palette.
 
 ## Evidence on Hand
 - None yet. No clients that can be named, no testimonials, no case studies.

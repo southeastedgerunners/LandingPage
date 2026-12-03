@@ -1,78 +1,83 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-23T09:15:00-05:00",
+  "generatedAt": "2026-12-03T14:55:45-05:00",
   "title": "Design System: SouthEast EdgeRunners",
   "extensions": {
     "colorMeta": {
-      "edge-cyan": {
+      "electric-blue": {
         "role": "primary",
-        "displayName": "Edge Cyan",
-        "canonical": "#00b5c9",
+        "displayName": "Electric Blue",
+        "canonical": "#009dff",
         "tonalRamp": [
-          "#00262b",
-          "#003c44",
-          "#00555f",
-          "#00707c",
-          "#008d9b",
-          "#00b5c9",
-          "#7fd8e2",
-          "#d2f2f6"
+          "#001c2e",
+          "#003252",
+          "#004b7a",
+          "#0064a3",
+          "#0081d1",
+          "#009dff",
+          "#80ceff",
+          "#d9f0ff"
         ]
       },
-      "edge-cyan-deep": {
-        "role": "primary",
-        "displayName": "Edge Cyan Deep",
-        "canonical": "#0078a0"
-      },
-      "runner-pink": {
+      "neon-pink": {
         "role": "secondary",
-        "displayName": "Runner Pink",
-        "canonical": "#ff2d8a",
+        "displayName": "Neon Pink",
+        "canonical": "#ff2994",
         "tonalRamp": [
-          "#33091b",
-          "#55102e",
-          "#7d1745",
-          "#a81f5d",
-          "#d62675",
-          "#ff2d8a",
-          "#ff8fbd",
-          "#ffd9ea"
+          "#2e071b",
+          "#520d2f",
+          "#7a1447",
+          "#a31a5f",
+          "#d12279",
+          "#ff2994",
+          "#ff94ca",
+          "#ffdfef"
         ]
       },
-      "runner-pink-deep": {
-        "role": "secondary",
-        "displayName": "Runner Pink Deep",
-        "canonical": "#b4005a"
+      "cyberpunk-orange": {
+        "role": "tertiary",
+        "displayName": "Cyberpunk Orange",
+        "canonical": "#ff6500",
+        "tonalRamp": [
+          "#2e1200",
+          "#522000",
+          "#7a3000",
+          "#a34100",
+          "#d15300",
+          "#ff6500",
+          "#ffb280",
+          "#ffe8d9"
+        ]
       },
-      "shop-charcoal": {
+      "graphite": {
         "role": "neutral",
-        "displayName": "Shop Charcoal",
-        "canonical": "#2b2b2b",
+        "displayName": "Graphite",
+        "canonical": "#141519",
         "tonalRamp": [
-          "#141414",
-          "#1f1f1f",
-          "#2b2b2b",
-          "#353535",
-          "#4a4a4a",
-          "#7a7a7a",
-          "#b6b6b6",
-          "#e6e6e6"
+          "#0b0c0e",
+          "#141519",
+          "#1d1f24",
+          "#2a2d33",
+          "#4a4e57",
+          "#7a7f89",
+          "#a4a9b3",
+          "#eceef2"
         ]
       },
       "raised-charcoal": {
         "role": "neutral",
         "displayName": "Raised Charcoal",
-        "canonical": "#353535"
+        "canonical": "#1d1f24"
       },
       "chalk": {
         "role": "neutral",
         "displayName": "Chalk",
-        "canonical": "#e6e6e6"
+        "canonical": "#eceef2"
       },
       "ash": {
         "role": "neutral",
         "displayName": "Ash",
-        "canonical": "#b6b6b6"
+        "canonical": "#a4a9b3"
       },
       "hairline": {
         "role": "neutral",
@@ -94,20 +99,20 @@
         "displayName": "Scrim",
         "canonical": "rgba(0, 0, 0, 0.72)"
       },
-      "error-rose": {
+      "error-red": {
         "role": "error",
-        "displayName": "Error Rose",
-        "canonical": "#ff6b8a"
+        "displayName": "Error Red",
+        "canonical": "#ff5c5c"
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Homepage headline only."
+        "purpose": "Homepage headline and the /samples/ index title."
       },
       "page-title": {
         "displayName": "Page Title",
-        "purpose": "h1 on inner pages."
+        "purpose": "The h1 on inner pages."
       },
       "heading": {
         "displayName": "Heading",
@@ -119,27 +124,23 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Process step headings."
+        "purpose": "Process steps and the questions."
       },
       "lead": {
         "displayName": "Lead",
-        "purpose": "Paragraph under a major heading."
+        "purpose": "The paragraph under a major heading."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Prose, capped at 65ch."
+        "purpose": "Prose, capped at 60ch."
       },
       "small": {
         "displayName": "Small",
-        "purpose": "Supporting text."
+        "purpose": "Supporting text and nav links."
       },
       "label": {
         "displayName": "Label",
         "purpose": "Form labels, captions, times."
-      },
-      "numeral": {
-        "displayName": "Numeral",
-        "purpose": "Process step numbers, cyan."
       }
     },
     "shadows": [
@@ -156,37 +157,42 @@
         "purpose": "All transitions and entrances."
       },
       {
-        "name": "state",
+        "name": "duration-fast",
         "value": "150ms",
         "purpose": "Hover, focus and color changes."
       },
       {
-        "name": "dialog",
-        "value": "180ms rise of 12px with fade; fade only under reduced motion",
-        "purpose": "Dialog entrance."
+        "name": "duration-base",
+        "value": "180ms",
+        "purpose": "Dialog rise of 12px with fade (fade only under reduced motion) and the phone call bar slide."
       },
       {
         "name": "example-log",
-        "value": "480ms per line, 520ms apart, starting at 350ms; none under reduced motion",
+        "value": "480ms per line, 520ms apart, starting at 150ms; the pink outcome marker scales in over 360ms; none under reduced motion",
         "purpose": "The homepage worked example plays in once."
+      },
+      {
+        "name": "preview-lift",
+        "value": "300ms, 6px rise on hover; none under reduced motion",
+        "purpose": "Sample site previews."
       }
     ],
     "breakpoints": [
       {
-        "name": "lg",
-        "value": "900px"
-      },
-      {
-        "name": "md",
-        "value": "720px"
+        "name": "xs",
+        "value": "361px"
       },
       {
         "name": "sm",
-        "value": "560px"
+        "value": "561px"
       },
       {
-        "name": "xs",
-        "value": "360px"
+        "name": "md",
+        "value": "721px"
+      },
+      {
+        "name": "lg",
+        "value": "901px"
       }
     ]
   },
@@ -197,7 +203,7 @@
       "refersTo": "button-primary",
       "description": "The main action on every screen (Request a Call).",
       "html": "<button class=\"ds-btn\">Request a Call</button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; border: none; border-radius: 6px; background: var(--color-accent, #00b5c9); color: var(--color-background, #2b2b2b); padding: 0.75rem 1.5rem; font-size: 0.9375rem; font-weight: 650; letter-spacing: 0.01em; cursor: pointer; transition: filter 150ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover { filter: brightness(1.1); } .ds-btn:active { filter: brightness(0.92); } .ds-btn:focus-visible { outline: 2px solid #00b5c9; outline-offset: 3px; } .ds-btn:disabled { background: rgba(255,255,255,0.12); color: #b6b6b6; cursor: not-allowed; filter: none; }"
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; border: none; border-radius: 6px; background: var(--color-accent, #009dff); color: var(--color-on-accent, #141519); padding: 0.75rem 1.5rem; font-size: 0.9375rem; font-weight: 650; letter-spacing: 0.01em; cursor: pointer; transition: filter 150ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover { filter: brightness(1.1); } .ds-btn:active { filter: brightness(0.92); } .ds-btn:focus-visible { outline: 2px solid var(--color-accent, #009dff); outline-offset: 3px; } .ds-btn:disabled { background: rgba(255,255,255,0.12); color: var(--color-muted, #a4a9b3); cursor: not-allowed; filter: none; }"
     },
     {
       "name": "Text Link Button",
@@ -205,57 +211,73 @@
       "refersTo": "text-link",
       "description": "Secondary action that opens a dialog (the intake form).",
       "html": "<button class=\"ds-text-link\">Fill out the intake form</button>",
-      "css": ".ds-text-link { appearance: none; background: none; border: none; padding: 0; font: inherit; color: #00b5c9; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; } .ds-text-link:hover { color: #e6e6e6; } .ds-text-link:focus-visible { outline: 2px solid #00b5c9; outline-offset: 3px; }"
+      "css": ".ds-text-link { appearance: none; background: none; border: none; padding: 0.7rem 0; margin: -0.7rem 0; font: inherit; color: var(--color-accent, #009dff); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; } .ds-text-link:hover { color: var(--color-text, #eceef2); } .ds-text-link:focus-visible { outline: 2px solid var(--color-accent, #009dff); outline-offset: 3px; }"
     },
     {
       "name": "Text Input",
       "kind": "input",
       "refersTo": "input",
-      "description": "Form field in the lead forms.",
+      "description": "Form field in the lead forms. Blue and error red only.",
       "html": "<label class=\"ds-field\"><span>Your Name</span><input class=\"ds-input\" placeholder=\"e.g. John Smith\"></label>",
-      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.35rem; } .ds-field span { font-size: 0.875rem; font-weight: 500; color: #b6b6b6; letter-spacing: 0.02em; } .ds-input { background: rgba(255,255,255,0.05); border: 1px solid color-mix(in srgb, #b6b6b6 60%, #353535); border-radius: 6px; color: #e6e6e6; font: inherit; font-size: 1rem; padding: 0.65rem 0.85rem; outline: none; } .ds-input::placeholder { color: color-mix(in srgb, #b6b6b6 92%, #353535); } .ds-input:focus { border-color: #00b5c9; box-shadow: 0 0 0 3px color-mix(in srgb, #00b5c9 15%, transparent); }"
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.35rem; } .ds-field span { font-size: 0.875rem; font-weight: 500; color: var(--color-muted, #a4a9b3); letter-spacing: 0.02em; } .ds-input { background: rgba(255,255,255,0.05); border: 1px solid color-mix(in srgb, #a4a9b3 60%, #1d1f24); border-radius: 6px; color: var(--color-text, #eceef2); font: inherit; font-size: 1rem; padding: 0.65rem 0.85rem; outline: none; transition: border-color 150ms cubic-bezier(0.16,1,0.3,1), box-shadow 150ms cubic-bezier(0.16,1,0.3,1); } .ds-input::placeholder { color: color-mix(in srgb, #a4a9b3 92%, #1d1f24); } .ds-input:focus { border-color: #009dff; box-shadow: 0 0 0 1px #009dff, 0 0 0 4px color-mix(in srgb, #009dff 15%, transparent); } .ds-input[aria-invalid=\"true\"] { border-color: #ff5c5c; }"
+    },
+    {
+      "name": "Site Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Header section links from 901px; the same table feeds the footer Site nav.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#services\">Services</a><a href=\"#how-it-works\">How it works</a><a href=\"#sample-sites\">Sample sites</a><a href=\"#about\">About</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 1.75rem; } .ds-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.9375rem; font-weight: 550; color: var(--color-muted, #a4a9b3); text-decoration: none; transition: color 150ms cubic-bezier(0.16,1,0.3,1); } .ds-nav a:hover { color: var(--color-text, #eceef2); } .ds-nav a:focus-visible { outline: 2px solid #009dff; outline-offset: 3px; }"
     },
     {
       "name": "Raised Panel",
       "kind": "card",
       "refersTo": "panel",
-      "description": "The one raised surface on a screen.",
-      "html": "<div class=\"ds-panel\"><h3>Tell us what's eating your week.</h3><p>One short call is enough to find the first thing worth automating.</p></div>",
-      "css": ".ds-panel { background: #353535; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1.5rem; } .ds-panel h3 { margin: 0 0 0.5rem; font-size: 1.5rem; font-stretch: 84%; font-weight: 760; color: #e6e6e6; } .ds-panel p { margin: 0; color: #b6b6b6; }"
+      "description": "The one raised surface on a screen; the closing panel ends the thread with a pink marker.",
+      "html": "<div class=\"ds-panel\"><h3>Tell us what’s eating your week.</h3><p>One short call is enough to find the first thing worth automating.</p></div>",
+      "css": ".ds-panel { display: flex; flex-direction: column; gap: 1rem; background: var(--color-elevated, #1d1f24); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1.5rem; } .ds-panel::before { content: \"\"; width: 0.7rem; height: 0.7rem; margin-bottom: 0.25rem; background: #ff2994; } .ds-panel h3 { margin: 0; font-size: 1.5rem; font-stretch: 84%; font-weight: 760; color: #eceef2; } .ds-panel p { margin: 0; color: #a4a9b3; }"
     },
     {
       "name": "Worked Example Log",
       "kind": "custom",
-      "description": "Timestamped log of one automation; the outcome takes a pink marker.",
-      "html": "<ol class=\"ds-log\"><li><time>4:55 PM</time><b>Missed call</b><span>(606) 555-0142</span></li><li class=\"ds-log--out\"><time>4:58 PM</time><b>Booked</b><span>Thursday, 9:00 AM</span></li></ol>",
-      "css": ".ds-log { list-style: none; margin: 0; padding: 1.25rem; background: #353535; border-radius: 10px; } .ds-log li { position: relative; display: grid; grid-template-columns: 4.75rem 1fr; column-gap: 1rem; padding: 0 0 1rem 1.25rem; } .ds-log li::after { content: ''; position: absolute; left: 0; top: 0.4rem; width: 0.55rem; height: 0.55rem; background: #00b5c9; } .ds-log li.ds-log--out::after { background: #ff2d8a; } .ds-log time { grid-row: 1 / 3; font-size: 0.875rem; color: #b6b6b6; font-variant-numeric: tabular-nums; } .ds-log b { font-weight: 650; color: #e6e6e6; } .ds-log span { font-size: 0.9375rem; color: #b6b6b6; }"
+      "description": "Timestamped log of one automation. Orange marks what needed the owner, blue the work that ran, pink the result.",
+      "html": "<ol class=\"ds-log\"><li class=\"ds-log--alert\"><time>4:55 PM</time><b>Missed call</b><span>(606) 555-0142</span></li><li><time>4:55 PM</time><b>Text sent automatically</b><span>Reply with a good time.</span></li><li class=\"ds-log--out\"><time>4:58 PM</time><b>Booked</b><span>Thursday, 9:00 AM</span></li></ol>",
+      "css": ".ds-log { list-style: none; margin: 0; padding: 1.25rem; background: #1d1f24; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; } .ds-log li { position: relative; display: grid; grid-template-columns: 4.75rem 1fr; column-gap: 1.25rem; padding: 0 0 1.25rem 1.25rem; } .ds-log li:last-child { padding-bottom: 0; } .ds-log li::before { content: \"\"; position: absolute; left: 0.25rem; top: 0.55rem; bottom: -0.55rem; width: 1px; background: rgba(255,255,255,0.12); } .ds-log li:last-child::before { display: none; } .ds-log li::after { content: \"\"; position: absolute; left: 0; top: 0.4rem; width: 0.55rem; height: 0.55rem; background: #009dff; } .ds-log li.ds-log--alert::after { background: #ff6500; } .ds-log li.ds-log--alert b { color: #ff6500; } .ds-log li.ds-log--out::after { background: #ff2994; width: 0.7rem; height: 0.7rem; left: -0.075rem; top: 0.32rem; } .ds-log li.ds-log--out b { color: #ff2994; } .ds-log time { grid-row: 1 / 3; font-size: 0.875rem; color: #a4a9b3; font-variant-numeric: tabular-nums; } .ds-log b { font-weight: 650; color: #eceef2; } .ds-log span { font-size: 0.9375rem; color: #a4a9b3; }"
+    },
+    {
+      "name": "Process Steps",
+      "kind": "custom",
+      "description": "Three steps on the same thread: orange, blue, then the larger pink marker.",
+      "html": "<ol class=\"ds-steps\"><li><h3>We talk through your week</h3></li><li><h3>We build it around your tools</h3></li><li><h3>It runs, and you get the hours back</h3></li></ol>",
+      "css": ".ds-steps { list-style: none; margin: 0; padding: 0; } .ds-steps li { position: relative; padding: 0 0 2rem 1.75rem; } .ds-steps li:last-child { padding-bottom: 0; } .ds-steps h3 { margin: 0; font-size: 1.25rem; font-weight: 650; line-height: 1.25; color: #eceef2; } .ds-steps li::before { content: \"\"; position: absolute; left: 0; top: 0.4rem; width: 0.55rem; height: 0.55rem; background: #009dff; } .ds-steps li::after { content: \"\"; position: absolute; left: 0.25rem; top: 1.1rem; bottom: -0.3rem; width: 1px; background: rgba(255,255,255,0.12); } .ds-steps li:last-child::after { display: none; } .ds-steps li:first-child::before { background: #ff6500; } .ds-steps li:last-child::before { background: #ff2994; width: 0.7rem; height: 0.7rem; left: -0.075rem; top: 0.32rem; }"
     }
   ],
   "narrative": {
     "northStar": "Night Shift Workshop",
-    "overview": "A local shop that keeps a small business running after hours. The room is dark charcoal, and the light comes from the work itself: Edge Cyan, the color of the logo, is the working signal, and Runner Pink is the occasional spark. The tone is practical and capable rather than flashy, the way a good tradesperson's van is clean and clearly lettered rather than chromed.",
+    "overview": "A local shop that keeps a small business running after hours. The room is graphite, and the light comes from the work itself. Neon Circuit gives that light three voices. Electric Blue is the working signal and the logo. Neon Pink marks how things end. Cyberpunk Orange marks the moment that needed the owner. The tone is practical and capable, the way a good tradesperson's van is clean and clearly lettered rather than chromed.\n\nThe site is built from type, hairlines and a few raised panels rather than cards and glows. Condensed Archivo headings do the talking. Content is grouped by proximity and 1px hairlines. The one raised surface on a screen holds the thing that matters most, such as the worked example, a form or the closing call to action. Proof is shown, not claimed. The homepage's signature element is an honest, labelled example of an automation playing out, and its thread of square markers carries on through the process steps to the closing panel.",
     "keyCharacteristics": [
-      "Dark-only theme on Shop Charcoal (#2b2b2b).",
+      "Dark-only theme on Graphite, faintly cool so it sits with the blue.",
       "One type family, Archivo, condensed for headings and normal width for reading.",
-      "Edge Cyan leads; Runner Pink marks a few chosen moments, never more than cyan.",
-      "Small, firm corners (2–10px) that sit with the angular \"ER\" logo.",
+      "Three accents with fixed jobs. Orange needs the owner, blue is the work and anything you can press, pink is the result.",
+      "Small, firm corners (2 to 10px) that sit with the angular \"ER\" logo.",
+      "A 1px thread with square markers as the recurring motif.",
       "No glows, no gradients, no decorative cards."
     ],
     "rules": [
       {
-        "name": "The Locked Palette Rule",
-        "body": "The hex values above are fixed by the owner. Fixes change where and how much a color is used, never the values. New colors may be proposed as optional additions, never as replacements.",
+        "name": "The Accent Grammar Rule",
+        "body": "Each accent has one job. Orange marks what needs the owner. Blue marks what you can press and the work the system does. Pink marks the result. By share of accent use the target is about 65% blue, 25% pink and 10% orange. The owner set Neon Circuit as the default identity on 2026-12-03, replacing the earlier cyan and pink palette.",
         "section": "colors"
       },
       {
-        "name": "The Cyan Leads Rule",
-        "body": "Edge Cyan is the lead accent because it is the logo. Runner Pink is the second voice, used sparingly for the moments that deserve a second look: on the homepage, the headline's last word, the outcome step of the process, the Booked marker that ends the worked example, the closing panel's top edge, and text selection. The owner asked for this added pink on 2026-11-27; keep it a light touch rather than spreading it.",
+        "name": "The Blue Means Link Rule",
+        "body": "Blue text is a link or a control. Labels that do nothing (service names, contact labels, section labels) stay Chalk or Ash. Orange stays out of forms, because it sits too close to Error Red.",
         "section": "colors"
       },
       {
-        "name": "The No Glow Rule",
-        "body": "No colored shadows, drop-shadow halos or gradient fills. Depth comes from Raised Charcoal and hairlines; the only shadow is the neutral one under dialogs.",
-        "section": "elevation"
+        "name": "The Tokens Only Rule",
+        "body": "Raw colors live in `src/index.css` and nowhere else under `src/`. `src/palette.test.mjs` fails on any hex value in a component stylesheet and gates every text and surface pair at 4.5:1, both button labels at 4.5:1, the orange marker at 3:1, field borders at 3:1 and placeholders at 4.5:1.",
+        "section": "colors"
       },
       {
         "name": "The One Family Rule",
@@ -264,22 +286,34 @@
       },
       {
         "name": "The Measure Rule",
-        "body": "Running text stops at 65ch; headings use text-wrap: balance, paragraphs text-wrap: pretty.",
+        "body": "Running text stops at 60ch. Headings use `text-wrap: balance` and paragraphs use `text-wrap: pretty`.",
         "section": "typography"
+      },
+      {
+        "name": "The Mobile-First Rule",
+        "body": "Base styles are the phone layout. `min-width` queries add wider layouts (361px, 561px, 721px, 901px). A test (`src/mobileFirst.test.mjs`) fails on any `max-width` media query.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Glow Rule",
+        "body": "No colored shadows, drop-shadow halos or gradient fills. Depth comes from Raised Charcoal and hairlines. The field focus halo is a flat 15% blue ring, not a blur.",
+        "section": "elevation"
       }
     ],
     "dos": [
-      "Do keep every palette value exactly as listed in the frontmatter (The Locked Palette Rule).",
-      "Do use solid Edge Cyan with Shop Charcoal text for the primary action.",
+      "Do give each accent its job (The Accent Grammar Rule). Orange for what needs the owner, blue for controls and the work, pink for the result.",
+      "Do use solid Electric Blue with a Graphite label for the primary action.",
+      "Do take every color from the tokens in `src/index.css` and keep `src/palette.test.mjs` green.",
       "Do group with space and hairlines before reaching for a panel.",
+      "Do reuse the thread and square markers when showing a sequence that ends in a result.",
       "Do label any illustrative example as illustrative."
     ],
     "donts": [
-      "Don't swap, re-hue, or replace the brand colors.",
-      "Don't use Runner Pink for small text, links or labels.",
+      "Don't make non-link text blue.",
+      "Don't use orange in forms or for anything that does not need the owner.",
       "Don't add glows, gradient fills, colored shadows or side-stripe borders (The No Glow Rule).",
-      "Don't show invented numbers, testimonials or client logos.",
-      "Don't put white text on Edge Cyan (2.5:1)."
+      "Don't put white text on Electric Blue (2.9:1).",
+      "Don't show invented numbers, testimonials or client logos."
     ]
   }
 }

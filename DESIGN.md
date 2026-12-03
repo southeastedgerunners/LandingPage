@@ -16,51 +16,51 @@ colors:
   error-red: "#ff5c5c"
 typography:
   display:
-    fontFamily: "Archivo Variable, Archivo, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
     fontSize: "clamp(2.875rem, 2rem + 3.6vw, 4.5rem)"
     fontWeight: 800
     lineHeight: 1.02
     letterSpacing: "-0.02em"
   page-title:
-    fontFamily: "Archivo Variable, Archivo, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
     fontSize: "clamp(2.1rem, 1.5rem + 2.4vw, 3rem)"
     fontWeight: 760
     lineHeight: 1.1
     letterSpacing: "-0.01em"
   heading:
-    fontFamily: "Archivo Variable, Archivo, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
     fontSize: "clamp(2.125rem, 1.75rem + 1vw, 2.5rem)"
     fontWeight: 760
     lineHeight: 1.1
     letterSpacing: "-0.01em"
   subheading:
-    fontFamily: "Archivo Variable, Archivo, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 740
     lineHeight: 1.15
   title:
-    fontFamily: "Archivo Variable, Archivo, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 650
     lineHeight: 1.25
   lead:
-    fontFamily: "Archivo Variable, Archivo, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
     fontSize: "clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem)"
     fontWeight: 400
     lineHeight: 1.55
   body:
-    fontFamily: "Archivo Variable, Archivo, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: "0.005em"
   small:
-    fontFamily: "Archivo Variable, Archivo, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "Archivo Variable, Archivo, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 500
 rounded:
@@ -154,7 +154,7 @@ A graphite and charcoal stage with three saturated accents, each assigned a role
 
 ## Typography
 
-**Font:** Archivo (self-hosted variable font via `@fontsource-variable/archivo`, weight 100 to 900 and width 62 to 125%), falling back to Segoe UI and the system sans.
+**Font:** Archivo (self-hosted variable font via `@fontsource-variable/archivo`, weight 100 to 900 and width 62 to 125%), falling back to Arial or Liberation Sans. `src/index.css` declares that fallback three times with `size-adjust` (98% body, 86% headings, 83% display) so it takes the same width as Archivo at each stretch, and text doesn't reflow when the web font arrives. A rule that sets `font-stretch` to a stretch token also sets the matching `--font-*` family, and `src/fontFallback.test.mjs` checks that. Size line lengths in `em`, not `ch`, because `ch` changes between Archivo and its fallback.
 
 **Character:** A sturdy grotesque with a width axis. Headings run condensed (78 to 84%) and heavy, like lettering on a work van. Reading text runs at normal width.
 
@@ -167,6 +167,7 @@ A graphite and charcoal stage with three saturated accents, each assigned a role
 - **Lead** (400, 1.125 to 1.25rem). The paragraph under a major heading.
 - **Body** (400, 1.0625rem, line-height 1.6). Prose, capped at 60ch (about 72 characters, since `ch` is the width of "0").
 - **Small / Label** (0.9375 / 0.875rem). Supporting text, form labels, captions, times, nav links.
+- **Field text** (1rem). Text typed into inputs. Exactly 16px, because anything smaller makes iOS Safari zoom into the field.
 
 The wordmark sets "EdgeRunners" in uppercase at 84% width with 0.14em tracking. That is part of the logo lockup, not a text style.
 

@@ -21,11 +21,13 @@
 
 .hero__title {
   font-size: var(--text-display);
+  font-family: var(--font-display);
   font-stretch: var(--stretch-display);
   font-weight: 800;
   line-height: var(--leading-tight);
   letter-spacing: -0.02em;
-  max-width: 14ch;
+  /* em, not ch: ch follows the "0" glyph, which differs between Archivo and its fallback. */
+  max-width: 7em;
 }
 
 .hero__title-accent {
@@ -263,6 +265,7 @@
 
 .service-group__intro h3 {
   font-size: var(--text-subheading);
+  font-family: var(--font-heading);
   font-stretch: var(--stretch-heading);
   font-weight: 740;
   line-height: 1.15;
@@ -621,7 +624,7 @@
   }
 
   .hero__title {
-    max-width: 11ch;
+    max-width: 5.5em;
   }
 
   .about__body {

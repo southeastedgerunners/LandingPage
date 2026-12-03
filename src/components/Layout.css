@@ -73,7 +73,6 @@
   color: var(--color-accent);
 }
 
-/* The section links join the header once there is room beside the brand and the call button. */
 .site-nav {
   display: none;
 }
@@ -92,7 +91,6 @@
   color: var(--color-text);
 }
 
-/* Sections a nav link moves focus to; the scroll already shows where focus went. */
 .main-area [tabindex='-1']:focus {
   outline: none;
 }

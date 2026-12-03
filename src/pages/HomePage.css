@@ -154,21 +154,47 @@
   display: none;
 }
 
-/* Square marker on the thread */
-.example__step::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.4rem;
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--color-accent);
+/* The square marker, shared by the worked example, the process steps and the closing panel.
+   A host sets --marker-color and --marker-size. On the thread, the offsets keep a larger
+   end marker centred on the same 1px line as the small ones. */
+.example__step,
+.process__step {
+  --marker-top: 0.4rem;
 }
 
-/* The accent grammar (DESIGN.md): orange is what needed the owner, blue is the work
-   that ran, pink is how it ended. */
-.example__step--alert::after {
-  background: var(--color-accent-warm);
+.example__step,
+.process__step,
+.closing {
+  --marker-size: 0.55rem;
+  --marker-color: var(--color-accent);
+}
+
+.example__step--alert,
+.process__step:first-child {
+  --marker-color: var(--color-accent-warm);
+}
+
+.example__step--outcome,
+.process__step:last-child,
+.closing {
+  --marker-size: 0.7rem;
+  --marker-color: var(--color-accent-alt);
+}
+
+.example__step::after,
+.process__step::before,
+.closing::before {
+  content: '';
+  width: var(--marker-size);
+  height: var(--marker-size);
+  background: var(--marker-color);
+}
+
+.example__step::after,
+.process__step::before {
+  position: absolute;
+  left: calc((0.55rem - var(--marker-size)) / 2);
+  top: calc(var(--marker-top) + (0.55rem - var(--marker-size)) / 2);
 }
 
 .example__step--alert .example__event {
@@ -177,14 +203,6 @@
 
 .example__step--outcome .example__event {
   color: var(--color-accent-alt);
-}
-
-.example__step--outcome::after {
-  background: var(--color-accent-alt);
-  width: 0.7rem;
-  height: 0.7rem;
-  left: -0.075rem;
-  top: 0.32rem;
 }
 
 .example__time {
@@ -236,11 +254,11 @@
   grid-template-columns: 1fr;
   gap: 1.5rem 3rem;
   padding-block: 2rem;
-  border-top: 1px solid var(--color-accent-rule);
+  border-top: 1px solid var(--color-wash-strong);
 }
 
 .service-group:last-child {
-  border-bottom: 1px solid var(--color-accent-rule);
+  border-bottom: 1px solid var(--color-wash-strong);
 }
 
 .service-group__intro h3 {
@@ -263,7 +281,6 @@
   gap: 1.5rem 2rem;
 }
 
-/* Not blue: blue text on this site means a link. */
 .service dt {
   color: var(--color-text);
   font-weight: 650;
@@ -348,10 +365,9 @@
   padding: 0;
   display: grid;
   grid-template-columns: 1fr;
+  --steps-gap: 2.5rem;
 }
 
-/* The steps reuse the worked example's thread and square markers: orange where the
-   owner's problem starts, blue for the build, pink for the result. */
 .process__step {
   position: relative;
   display: flex;
@@ -362,16 +378,6 @@
 
 .process__step:last-child {
   padding-bottom: 0;
-}
-
-.process__step::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.4rem;
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--color-accent);
 }
 
 .process__step::after {
@@ -386,18 +392,6 @@
 
 .process__step:last-child::after {
   display: none;
-}
-
-.process__step:first-child::before {
-  background: var(--color-accent-warm);
-}
-
-.process__step:last-child::before {
-  background: var(--color-accent-alt);
-  width: 0.7rem;
-  height: 0.7rem;
-  left: -0.075rem;
-  top: 0.32rem;
 }
 
 .process__step p {
@@ -523,13 +517,8 @@
   gap: 1rem;
 }
 
-/* The end of the thread: the same pink marker that closes the worked example and the steps. */
 .closing::before {
-  content: '';
-  width: 0.7rem;
-  height: 0.7rem;
   margin-bottom: 0.25rem;
-  background: var(--color-accent-alt);
 }
 
 .closing h2 {
@@ -597,32 +586,23 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 
-  /* Two columns, so groups of two services leave no empty column. */
   .service-group__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .process__steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 2.5rem;
+    column-gap: var(--steps-gap);
   }
 
-  /* Side by side, the thread runs along the top from each marker to the next. */
   .process__step {
+    --marker-top: 0rem;
     padding: 1.75rem 0 0;
-  }
-
-  .process__step::before {
-    top: 0;
-  }
-
-  .process__step:last-child::before {
-    top: -0.075rem;
   }
 
   .process__step::after {
     left: 1.05rem;
-    right: calc(-2.5rem + 0.5rem);
+    right: calc(0.5rem - var(--steps-gap));
     top: 0.27rem;
     bottom: auto;
     width: auto;

@@ -63,7 +63,6 @@ describe('Neon Circuit palette', () => {
     expect(contrast(token('color-accent-warm'), token(surface))).toBeGreaterThanOrEqual(3);
   });
 
-  // Both are mixed from muted into the raised panel color; read the share from the stylesheet.
   function mutedShare(name) {
     const match = tokensCss.match(new RegExp(`--${name}:\\s*color-mix\\(in srgb, var\\(--color-muted\\) (\\d+)%, var\\(--color-elevated\\)\\)`));
     if (!match) throw new Error(`--${name} is no longer a muted/elevated mix`);

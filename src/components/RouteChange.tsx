@@ -4,9 +4,6 @@ import { useLocation } from 'react-router-dom';
 /**
  * On in-app navigation, start the new page at the top and move focus to <main>,
  * so keyboard and screen-reader users land on the new content, not the old link.
- * A link with a hash (the site navigation) goes to that section and focuses it instead,
- * on a fresh page load too, since the section only exists once React has rendered it.
- * Otherwise the first render is skipped so a fresh page load behaves normally.
  */
 function RouteChange({ mainId }: { mainId: string }) {
   // key changes on every navigation, so a second click on the same section link scrolls again.

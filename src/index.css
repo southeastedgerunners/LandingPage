@@ -24,16 +24,12 @@
   --text-body: 1.0625rem;
   --text-small: 0.9375rem;
   --text-label: 0.875rem;
-  --text-numeral: 3rem;
   --leading-tight: 1.02;
   --leading-heading: 1.1;
   --leading-body: 1.6;
   /* `ch` is the width of "0", wider than an average letter: 60ch holds about 72 characters. */
   --measure: 60ch;
 
-  /* ── Palette: Neon Circuit (see DESIGN.md). src/palette.test.mjs checks every contrast pair. ──
-     Graphite and charcoal foundations, faintly cool so they sit with the blue.
-     Accent share by use: blue about 65%, pink about 25%, orange about 10%. */
   --color-background: #141519;
   --color-elevated: #1d1f24;
   --color-text: #eceef2;
@@ -50,7 +46,6 @@
   --color-wash-strong: rgba(255, 255, 255, 0.12);
   --color-scrim: rgba(0, 0, 0, 0.72);
   --color-accent-wash: color-mix(in srgb, var(--color-accent) 15%, transparent);
-  --color-accent-rule: color-mix(in srgb, var(--color-accent) 30%, transparent);
   --color-placeholder: color-mix(in srgb, var(--color-muted) 92%, var(--color-elevated));
   --color-field-border: color-mix(in srgb, var(--color-muted) 60%, var(--color-elevated));
 
@@ -154,7 +149,7 @@ textarea {
   outline-offset: 3px;
 }
 
-/* ── Shared button: solid Edge Cyan, charcoal label (5.7:1). No gradient, no glow. ── */
+/* ── Shared button: solid electric blue, graphite label (6.3:1). No gradient, no glow. ── */
 .cta-button {
   display: inline-flex;
   align-items: center;

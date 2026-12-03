@@ -10,7 +10,6 @@ export const heroLead =
 
 // ── Worked example (illustrative, labelled as such on the page) ───────────────
 
-/** What the marker on the log says: something needs you, a step that ran, or the result. */
 export type ExampleTone = 'alert' | 'step' | 'outcome';
 
 export interface ExampleStep {
@@ -123,8 +122,6 @@ export const sampleSites = {
     { slug: 'auto-2', name: 'Hollan’s Garage' },
   ],
 };
-
-// ── Homepage sections the site navigation links to (header from 901px, footer always) ──
 
 export const homeSections = {
   services: { id: 'services', label: 'Services' },

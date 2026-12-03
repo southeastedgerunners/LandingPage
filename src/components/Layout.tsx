@@ -18,7 +18,6 @@ function HeaderCallButton() {
   );
 }
 
-/** Links to the homepage's sections. RouteChange scrolls to the section, from any page. */
 function SectionLinks({ className }: { className: string }) {
   return Object.values(homeSections).map(section => (
     <Link key={section.id} to={{ pathname: '/', hash: section.id }} className={className}>

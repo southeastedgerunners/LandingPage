@@ -19,7 +19,7 @@ import { FOUNDER_NAME, RESPONSE_PROMISE, SERVICE_AREA } from '../lib/contact';
 import './HomePage.css';
 import { usePageTitle } from '../lib/usePageTitle';
 
-// The headline's last word carries the Runner Pink accent.
+// The headline's last word carries the pink accent.
 const heroAccentAt = heroTitle.lastIndexOf(' ') + 1;
 
 /**

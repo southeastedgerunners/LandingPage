@@ -1,5 +1,7 @@
 /* ── Dialog shell ── */
 .modal {
+  --close-inset: 0.75rem;
+  --close-size: 2.75rem;
   padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -18,8 +20,7 @@
   max-height: 100dvh;
   border: none;
   border-radius: 0;
-  /* Keeps a focused field clear of the close button pinned over the sheet. */
-  scroll-padding-top: 4rem;
+  scroll-padding-top: calc(var(--close-inset) + var(--close-size) + 0.5rem);
 }
 
 .modal--slim {
@@ -61,14 +62,14 @@
 
 .modal__close {
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
+  top: var(--close-inset);
+  right: var(--close-inset);
   background: var(--color-wash);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-muted);
-  width: 2.75rem;
-  height: 2.75rem;
+  width: var(--close-size);
+  height: var(--close-size);
   display: flex;
   align-items: center;
   justify-content: center;

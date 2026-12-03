@@ -18,11 +18,22 @@ describe('formatPhone', () => {
   it('drops digits past ten', () => {
     expect(formatPhone('60655512349999')).toBe('(606) 555-1234');
   });
+
+  it('drops the US country code that autofill and habit add', () => {
+    expect(formatPhone('+1 606-555-1234')).toBe('(606) 555-1234');
+    expect(formatPhone('1 (606) 555-1234')).toBe('(606) 555-1234');
+    expect(formatPhone('16065551234')).toBe('(606) 555-1234');
+  });
 });
 
 describe('isCompletePhone', () => {
   it('needs exactly ten digits', () => {
     expect(isCompletePhone('(606) 555-123')).toBe(false);
     expect(isCompletePhone('(606) 555-1234')).toBe(true);
+  });
+
+  it('rejects area codes that start with 0 or 1, which no US number has', () => {
+    expect(isCompletePhone('(160) 655-5123')).toBe(false);
+    expect(isCompletePhone('(060) 655-5123')).toBe(false);
   });
 });

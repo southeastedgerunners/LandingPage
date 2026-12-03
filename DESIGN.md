@@ -16,25 +16,25 @@ colors:
   error-red: "#ff5c5c"
 typography:
   display:
-    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Display Fallback, system-ui, sans-serif"
     fontSize: "clamp(2.875rem, 2rem + 3.6vw, 4.5rem)"
     fontWeight: 800
     lineHeight: 1.02
     letterSpacing: "-0.02em"
   page-title:
-    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Heading Fallback, system-ui, sans-serif"
     fontSize: "clamp(2.1rem, 1.5rem + 2.4vw, 3rem)"
     fontWeight: 760
     lineHeight: 1.1
     letterSpacing: "-0.01em"
   heading:
-    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Heading Fallback, system-ui, sans-serif"
     fontSize: "clamp(2.125rem, 1.75rem + 1vw, 2.5rem)"
     fontWeight: 760
     lineHeight: 1.1
     letterSpacing: "-0.01em"
   subheading:
-    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
+    fontFamily: "Archivo Variable, Archivo Heading Fallback, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 740
     lineHeight: 1.15
@@ -154,7 +154,7 @@ A graphite and charcoal stage with three saturated accents, each assigned a role
 
 ## Typography
 
-**Font:** Archivo (self-hosted variable font via `@fontsource-variable/archivo`, weight 100 to 900 and width 62 to 125%), falling back to Arial or Liberation Sans. `src/index.css` declares that fallback three times with `size-adjust` (98% body, 86% headings, 83% display) so it takes the same width as Archivo at each stretch, and text doesn't reflow when the web font arrives. A rule that sets `font-stretch` to a stretch token also sets the matching `--font-*` family, and `src/fontFallback.test.mjs` checks that. Size line lengths in `em`, not `ch`, because `ch` changes between Archivo and its fallback.
+**Font:** Archivo (self-hosted variable font via `@fontsource-variable/archivo`, weight 100 to 900 and width 62 to 125%), falling back to Arial or Liberation Sans. `src/index.css` declares that fallback as three families with `size-adjust`: Archivo Fallback (98% body, 97% bold), Archivo Heading Fallback (86%) and Archivo Display Fallback (83%), so it takes the same width as Archivo at each stretch, and text doesn't reflow when the web font arrives. A rule that sets `font-stretch` to a stretch token also sets the matching `--font-*` family, and `src/fontFallback.test.mjs` checks that. Size line lengths in `em`, not `ch`, because `ch` changes between Archivo and its fallback.
 
 **Character:** A sturdy grotesque with a width axis. Headings run condensed (78 to 84%) and heavy, like lettering on a work van. Reading text runs at normal width.
 

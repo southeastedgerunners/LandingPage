@@ -69,7 +69,6 @@ export const serviceGroups: ServiceGroup[] = [
     services: [
       { name: 'CRM and auto-texting', description: 'Follow up with every lead by text, automatically, until they book.' },
       { name: 'Workflow automation', description: 'Custom n8n workflows that connect your tools and handle the repetitive steps.' },
-      { name: 'AI assistants', description: 'Chat and document tools that answer common questions and sort paperwork.' },
     ],
   },
   {
@@ -78,6 +77,14 @@ export const serviceGroups: ServiceGroup[] = [
     services: [
       { name: 'QuickBooks automation', description: 'Invoices, payment reminders and expense syncing without the data entry.' },
       { name: 'Reviews and reputation', description: 'Ask for a Google or Facebook review after every job and keep an eye on mentions.' },
+    ],
+  },
+  {
+    outcome: 'Software that fits how you work',
+    summary: 'When an off-the-shelf app doesn’t fit, we build one that does.',
+    services: [
+      { name: 'Custom business apps', description: 'Lead desks, booking tools and owner dashboards, built around the way your business runs.' },
+      { name: 'AI assistants', description: 'Chat and document tools that answer common questions and sort paperwork.' },
     ],
   },
 ];
@@ -111,3 +118,12 @@ export const sampleSites = {
   href: '/samples/',
   previews: ['auto-3', 'salon-2', 'farm-2', 'auto-2'],
 };
+
+// ── Homepage sections the site navigation links to (header from 901px, footer always) ──
+
+export const homeSections = {
+  services: { id: 'services', label: 'Services' },
+  process: { id: 'how-it-works', label: 'How it works' },
+  samples: { id: 'sample-sites', label: 'Sample sites' },
+  about: { id: 'about', label: 'About' },
+} as const;

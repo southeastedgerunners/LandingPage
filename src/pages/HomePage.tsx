@@ -13,6 +13,7 @@ import {
   serviceGroups,
   steps,
   sampleSites,
+  homeSections,
 } from '../content/homePage';
 import { FOUNDER_NAME, RESPONSE_PROMISE, SERVICE_AREA } from '../lib/contact';
 import './HomePage.css';
@@ -102,7 +103,7 @@ function HomePage() {
           </figure>
         </section>
 
-        <section className="services" aria-labelledby="services-title">
+        <section id={homeSections.services.id} className="services" aria-labelledby="services-title" tabIndex={-1}>
           <h2 id="services-title">What we can take off your plate</h2>
           <div className="services__groups">
             {serviceGroups.map(group => (
@@ -124,7 +125,7 @@ function HomePage() {
           </div>
         </section>
 
-        <section className="process" aria-labelledby="process-title">
+        <section id={homeSections.process.id} className="process" aria-labelledby="process-title" tabIndex={-1}>
           <h2 id="process-title">From first call to running on its own</h2>
           <ol className="process__steps">
             {steps.map(step => (
@@ -137,7 +138,7 @@ function HomePage() {
         </section>
 
         {/* The samples are static pages in public/samples, so these are plain links that leave the app router. */}
-        <section className="samples" aria-labelledby="samples-title">
+        <section id={homeSections.samples.id} className="samples" aria-labelledby="samples-title" tabIndex={-1}>
           <div className="samples__intro">
             <h2 id="samples-title">{sampleSites.title}</h2>
             <p>{sampleSites.lead}</p>
@@ -150,7 +151,7 @@ function HomePage() {
           </a>
         </section>
 
-        <section className="about" aria-labelledby="about-title">
+        <section id={homeSections.about.id} className="about" aria-labelledby="about-title" tabIndex={-1}>
           <div className="about__intro">
             <h2 id="about-title">Local, and easy to reach</h2>
             {/* TODO(content): replace with a real photo of the founder. See PLACEHOLDERS.md. */}

@@ -72,6 +72,30 @@
   color: var(--color-accent);
 }
 
+/* The section links join the header once there is room beside the brand and the call button. */
+.site-nav {
+  display: none;
+}
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--text-small);
+  font-weight: 550;
+  color: var(--color-muted);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.site-nav__link:hover {
+  color: var(--color-text);
+}
+
+/* Sections a nav link moves focus to; the scroll already shows where focus went. */
+.main-area [tabindex='-1']:focus {
+  outline: none;
+}
+
 .main-area {
   flex: 1 1 auto;
 }
@@ -127,6 +151,12 @@
 .footer__link:hover {
   color: var(--color-accent);
   text-decoration-color: currentColor;
+}
+
+.footer__navs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 3rem;
 }
 
 .footer__copyright {
@@ -186,8 +216,16 @@
     margin-top: 5rem;
     grid-template-columns: 1fr auto;
   }
+}
 
-  .footer__nav {
-    align-items: flex-end;
+@media (min-width: 901px) {
+  .site-header {
+    flex-wrap: nowrap;
+  }
+
+  .site-nav {
+    display: flex;
+    gap: 1.75rem;
+    margin-inline: auto 0.5rem;
   }
 }

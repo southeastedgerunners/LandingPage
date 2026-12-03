@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 
@@ -66,5 +66,41 @@ describe('routes', () => {
       expect(screen.getByText(text)).toBeTruthy();
     }
     expect(screen.getByRole('img', { name: /placeholder for a photo/i })).toBeTruthy();
+  });
+});
+
+describe('site navigation', () => {
+  function stubScrolling() {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    return scrollIntoView;
+  }
+
+  it('names the logo link by the business name it shows', () => {
+    renderAt('/privacy');
+    expect(screen.getByRole('link', { name: 'SouthEast EdgeRunners' }).getAttribute('href')).toBe('/');
+  });
+
+  it('takes a visitor from another page to a homepage section and moves focus there', () => {
+    const scrollIntoView = stubScrolling();
+    renderAt('/privacy');
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Services' }));
+    const services = screen.getByRole('region', { name: 'What we can take off your plate' });
+    expect(document.activeElement).toBe(services);
+    expect(scrollIntoView.mock.contexts).toContain(services);
+  });
+
+  it('opens a shared section link at that section', () => {
+    stubScrolling();
+    renderAt('/#about');
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Local, and easy to reach' }));
+  });
+
+  it('offers the same section links in the footer', () => {
+    renderAt('/');
+    const labels = (name: string) =>
+      within(screen.getByRole('navigation', { name })).getAllByRole('link').map(link => link.textContent);
+    expect(labels('Site')).toEqual(['Services', 'How it works', 'Sample sites', 'About']);
+    expect(labels('Main')).toEqual(labels('Site'));
   });
 });

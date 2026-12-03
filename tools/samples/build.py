@@ -57,7 +57,10 @@ def page(title, body, description):
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="bar"><a class="wordmark" href="/">SouthEast <b>EdgeRunners</b></a></header>
+<header class="bar">
+  <a class="brand" href="/"><img src="/favicon.png" alt="" width="34" height="34"><span>SouthEast <b>EdgeRunners</b></span></a>
+  <a class="call" href="/quick-contact">Request a Call</a>
+</header>
 {body}
 <footer class="site-foot">
   <p>{FOOTNOTE}</p>
@@ -93,6 +96,11 @@ def index():
     <p class="lead">Seven landing pages for made-up local businesses, each in its own style. Every one is built for phones first and works on a desktop too. Pick one to open the live page.</p>
   </header>
 {chr(10).join(sections)}
+  <section class="next" aria-labelledby="next-title">
+    <h2 id="next-title">Want one like these for your business?</h2>
+    <p>We build the site and the automations behind it, so every request lands somewhere you'll see it.</p>
+    <p class="next-actions"><a class="call" href="/quick-contact">Request a Call</a> <span>or <a href="/contact">fill out the intake form</a>.</span></p>
+  </section>
 </main>"""
     return page("Sample sites · SouthEast EdgeRunners", body,
                 "Sample landing pages by SouthEast EdgeRunners for made-up local businesses.")

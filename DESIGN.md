@@ -63,6 +63,10 @@ typography:
     fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 500
+  field:
+    fontFamily: "Archivo Variable, Archivo Fallback, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
 rounded:
   check: "2px"
   sm: "4px"

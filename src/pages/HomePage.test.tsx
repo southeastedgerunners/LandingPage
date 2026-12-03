@@ -47,6 +47,13 @@ describe('sample sites', () => {
     expect(link.getAttribute('href')).toBe('/samples/');
     expect(screen.getByRole('heading', { level: 2, name: 'See the kind of site we build' })).toBeTruthy();
   });
+
+  it('opens the sample a visitor taps, not the index', () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    renderExample();
+    const link = screen.getByRole('link', { name: 'Little Lacquer, a sample site' });
+    expect(link.getAttribute('href')).toBe('/samples/salon-2/');
+  });
 });
 
 describe('hero headline', () => {

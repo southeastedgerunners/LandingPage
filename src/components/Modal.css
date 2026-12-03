@@ -18,6 +18,8 @@
   max-height: 100dvh;
   border: none;
   border-radius: 0;
+  /* Keeps a focused field clear of the close button pinned over the sheet. */
+  scroll-padding-top: 4rem;
 }
 
 .modal--slim {

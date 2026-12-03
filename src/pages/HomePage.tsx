@@ -78,7 +78,7 @@ function HomePage() {
                 Request a Call
               </button>
               <p className="hero__note">
-                Free intake. We reply {RESPONSE_PROMISE}.
+                The first call is free. We reply {RESPONSE_PROMISE}.
                 <br />
                 Prefer to write it out? {intakeLink('Fill out the intake form')}.
               </p>
@@ -144,11 +144,22 @@ function HomePage() {
             <p>{sampleSites.lead}</p>
             <a className="inline-link samples__link" href={sampleSites.href}>{sampleSites.linkLabel}</a>
           </div>
-          <a className="samples__strip" href={sampleSites.href} tabIndex={-1} aria-hidden="true">
-            {sampleSites.previews.map(slug => (
-              <img key={slug} src={`${sampleSites.href}img/${slug}-thumb.webp`} alt="" width={260} height={532} loading="lazy" decoding="async" />
+          <ul className="samples__strip">
+            {sampleSites.previews.map(({ slug, name }) => (
+              <li key={slug}>
+                <a href={`${sampleSites.href}${slug}/`}>
+                  <img
+                    src={`${sampleSites.href}img/${slug}-thumb.webp`}
+                    alt={`${name}, a sample site`}
+                    width={260}
+                    height={532}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              </li>
             ))}
-          </a>
+          </ul>
         </section>
 
         <section id={homeSections.about.id} className="about" aria-labelledby="about-title" tabIndex={-1}>

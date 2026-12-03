@@ -201,6 +201,7 @@
 }
 
 .example__detail {
+  text-wrap: pretty;
   font-size: var(--text-small);
   color: var(--color-muted);
   line-height: 1.5;
@@ -298,10 +299,18 @@
 }
 
 .samples__strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
   align-items: start;
+}
+
+.samples__strip a {
+  display: block;
+  border-radius: var(--radius-field);
 }
 
 .samples__strip img {
@@ -312,7 +321,7 @@
   outline: 1px solid var(--color-border);
 }
 
-.samples__strip img:nth-child(4) {
+.samples__strip li:nth-child(4) {
   display: none;
 }
 
@@ -321,7 +330,7 @@
     transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .samples__strip:hover img {
+  .samples__strip a:hover img {
     transform: translateY(-6px);
   }
 }
@@ -335,39 +344,60 @@
 
 .process__steps {
   list-style: none;
-  counter-reset: step;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2rem;
 }
 
+/* The steps reuse the worked example's thread and square markers: orange where the
+   owner's problem starts, blue for the build, pink for the result. */
 .process__step {
-  counter-increment: step;
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  column-gap: 1rem;
-  row-gap: 0.4rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0 0 2rem 1.75rem;
+}
+
+.process__step:last-child {
+  padding-bottom: 0;
 }
 
 .process__step::before {
-  content: counter(step);
-  grid-row: 1 / 3;
-  font-size: var(--text-heading);
-  font-stretch: var(--stretch-display);
-  font-weight: 800;
-  line-height: 1;
-  color: var(--color-accent);
-  font-variant-numeric: tabular-nums;
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.4rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--color-accent);
+}
+
+.process__step::after {
+  content: '';
+  position: absolute;
+  left: 0.25rem;
+  top: 1.1rem;
+  bottom: -0.3rem;
+  width: 1px;
+  background: var(--color-wash-strong);
+}
+
+.process__step:last-child::after {
+  display: none;
 }
 
 .process__step:first-child::before {
-  color: var(--color-accent-warm);
+  background: var(--color-accent-warm);
 }
 
 .process__step:last-child::before {
-  color: var(--color-accent-alt);
+  background: var(--color-accent-alt);
+  width: 0.7rem;
+  height: 0.7rem;
+  left: -0.075rem;
+  top: 0.32rem;
 }
 
 .process__step p {
@@ -487,11 +517,19 @@
   padding: clamp(1.25rem, 0.25rem + 5vw, 3.5rem);
   background: var(--color-elevated);
   border: 1px solid var(--color-border);
-  border-top: 2px solid var(--color-accent-alt);
   border-radius: var(--radius-card);
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+/* The end of the thread: the same pink marker that closes the worked example and the steps. */
+.closing::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-bottom: 0.25rem;
+  background: var(--color-accent-alt);
 }
 
 .closing h2 {
@@ -550,7 +588,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .samples__strip img:nth-child(4) {
+  .samples__strip li:nth-child(4) {
     display: block;
   }
 
@@ -559,19 +597,36 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 
-  .process__steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem;
+  /* Two columns, so groups of two services leave no empty column. */
+  .service-group__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .process__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+
+  /* Side by side, the thread runs along the top from each marker to the next. */
   .process__step {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
+    padding: 1.75rem 0 0;
   }
 
   .process__step::before {
-    font-size: var(--text-numeral);
+    top: 0;
+  }
+
+  .process__step:last-child::before {
+    top: -0.075rem;
+  }
+
+  .process__step::after {
+    left: 1.05rem;
+    right: calc(-2.5rem + 0.5rem);
+    top: 0.27rem;
+    bottom: auto;
+    width: auto;
+    height: 1px;
   }
 
   .questions__list {

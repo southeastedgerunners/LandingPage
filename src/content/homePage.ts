@@ -116,7 +116,12 @@ export const sampleSites = {
   lead: 'Seven sample sites for made-up local shops, salons and farms. Each one has its own look, and each one works on a phone first.',
   linkLabel: 'Browse the sample sites',
   href: '/samples/',
-  previews: ['auto-3', 'salon-2', 'farm-2', 'auto-2'],
+  previews: [
+    { slug: 'auto-3', name: 'Tolliver Tire & Wrecker' },
+    { slug: 'salon-2', name: 'Little Lacquer' },
+    { slug: 'farm-2', name: 'Sundog Farm Collective' },
+    { slug: 'auto-2', name: 'Hollan’s Garage' },
+  ],
 };
 
 // ── Homepage sections the site navigation links to (header from 901px, footer always) ──

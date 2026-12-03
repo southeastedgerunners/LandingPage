@@ -1,4 +1,4 @@
-"""Builds public/samples/index.html, the home page that links the seven sample sites, and its thumbnails.
+"""Builds public/samples/index.html, the home page that links the eight sample sites, and its thumbnails.
 
 The full-size phone exports from Paper live in tools/samples/exports, outside the published site."""
 
@@ -22,6 +22,9 @@ GROUPS = [
     ("Farms", [
         ("farm-1", "Half Moon Hollow Farm", "A planting almanac, with the real moon phases for December."),
         ("farm-2", "Sundog Farm Collective", "A 1960s show poster for a weekly vegetable box."),
+    ]),
+    ("Auto detailing", [
+        ("detail-1", "Blackbriar Detail Co.", "A coachbuilder's spec sheet, with a plan drawing of the car for what each package covers."),
     ]),
 ]
 
@@ -93,7 +96,7 @@ def index():
     body = f"""<main class="wrap">
   <header class="intro">
     <h1>Sample sites</h1>
-    <p class="lead">Seven landing pages for made-up local businesses, each in its own style. Every one is built for phones first and works on a desktop too. Pick one to open the live page.</p>
+    <p class="lead">Eight landing pages for made-up local businesses, each in its own style. Every one is built for phones first and works on a desktop too. Pick one to open the live page.</p>
   </header>
 {chr(10).join(sections)}
   <section class="next" aria-labelledby="next-title">

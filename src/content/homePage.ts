@@ -119,7 +119,7 @@ export const demoLab = {
 
 export const sampleSites = {
   title: 'See the kind of site we build',
-  lead: 'Seven sample sites for made-up local shops, salons and farms. Each one has its own look, and each one works on a phone first.',
+  lead: 'Eight sample sites for made-up local shops, salons and farms. Each one has its own look, and each one works on a phone first.',
   linkLabel: 'Browse the sample sites',
   href: '/samples/',
   previews: [

@@ -335,7 +335,9 @@ h2 {
   --pad: 10px;
   --gap: 8px;
   --hrs: 52px;
-  --amt: 84px;
+  /* Sized to the AMOUNT header and "$189.00", so the description column
+     keeps enough room for "Check-engine" on one line at 320px. */
+  --amt: 68px;
 }
 
 .lines-head,
@@ -575,7 +577,8 @@ h2 {
   outline: none;
 }
 
-.cell input { height: 32px; }
+/* 44px tall tap target; the negative margin keeps the cell's original height. */
+.cell input { height: 44px; margin-block: -6px; }
 
 .cell ::placeholder {
   color: var(--hint);
@@ -942,7 +945,7 @@ h2 {
   .cell input,
   .cell textarea { font-size: 28px; line-height: 40px; }
 
-  .cell input { height: 40px; }
+  .cell input { height: 44px; margin-block: -2px; }
 
   .cell-tall { min-height: 120px; padding-bottom: 10px; }
 
@@ -1097,4 +1100,10 @@ h2 {
   content: "";
   position: absolute;
   inset: -12px -6px;
+}
+
+/* Measurable 44px tall hit areas; the negative margin cancels the padding in layout. */
+.footer-phone, .footer-sample a, .brand-addr a {
+  padding-block: 14px;
+  margin-block: -14px;
 }

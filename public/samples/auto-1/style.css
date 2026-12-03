@@ -143,6 +143,8 @@ h2 {
 }
 
 .nav-call-number { display: none; }
+/* At least 44px wide; the negative margin keeps the nav spacing as drawn. */
+.nav-section a { padding-inline: 4px; margin-inline: -4px; }
 .nav-list a:hover { text-decoration: underline 1px; text-underline-offset: 3px; }
 
 /* Hero */

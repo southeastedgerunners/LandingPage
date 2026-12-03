@@ -124,6 +124,9 @@ section[id] { scroll-margin-top: 16px; }
   letter-spacing: -0.02em;
   line-height: 20px;
   text-decoration: none;
+  /* 44px tall hit area; the negative margin keeps the header height. */
+  padding-block: 12px;
+  margin-block: -12px;
 }
 .nav { display: flex; align-items: center; gap: 36px; }
 .nav-wide { display: none; }
@@ -274,7 +277,20 @@ h2 {
 .field-aside { color: var(--text-3); font-weight: 500; }
 
 .swatches { display: flex; }
-.swatch { display: flex; flex: 0 1 43.75px; justify-content: center; cursor: pointer; }
+.swatch { position: relative; display: flex; flex: 0 1 43.75px; justify-content: center; cursor: pointer; }
+/* Phones too narrow for eight 44px sticks: the fan runs edge to edge as a
+   snapping scroll row, with the last stick peeking to show there is more. */
+.swatches {
+  margin-inline: calc(-1 * var(--gutter));
+  margin-block: -4px;
+  padding: 4px var(--gutter);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+.swatches::-webkit-scrollbar { display: none; }
+.swatch { flex: 0 0 44px; scroll-snap-align: start; }
 .swatch svg { width: 100%; max-width: 43.75px; height: auto; aspect-ratio: 43.75 / 244; overflow: visible; }
 .swatch-stick { transform: translate(21.875px, 264px) rotate(-90deg) scale(0.74); }
 .swatch:hover input:not(:checked) + svg .swatch-stick { transform: translate(21.875px, 258px) rotate(-90deg) scale(0.74); }
@@ -386,7 +402,7 @@ input:disabled + .chip {
 .site-footer { display: flex; flex-direction: column; gap: 22px; padding-block: 56px 40px; }
 .footer-mark { font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 24px; }
 .footer-details { display: flex; flex-direction: column; gap: 14px; font-size: 16px; line-height: 24px; }
-.footer-phone { font-weight: 700; text-decoration: underline 2px var(--accent-line); text-underline-offset: 4px; }
+.footer-phone { padding-block: 12px; font-weight: 700; text-decoration: underline 2px var(--accent-line); text-underline-offset: 4px; }
 .footer-note {
   display: flex;
   flex-wrap: wrap;
@@ -418,6 +434,7 @@ input:disabled + .chip {
 @media (min-width: 700px) {
   .page { --gutter: max(40px, calc((100% - 640px) / 2)); }
   .hero-fan { margin-inline: 0; max-width: 560px; }
+  .swatches { margin-inline: 0; padding-inline: 0; overflow-x: visible; }
   .swatch { flex-basis: 56px; }
   .inputs { flex-direction: row; }
   .input-field { flex: 1 1 0; min-width: 0; }
@@ -431,7 +448,7 @@ input:disabled + .chip {
   .wordmark { font-size: 22px; line-height: 28px; }
   .nav-wide { display: block; }
   .nav a { display: block; padding-block: 11px; font-size: 17px; font-weight: 500; line-height: 22px; }
-  .nav .nav-book { padding: 11px 0; font-weight: 700; text-underline-offset: 5px; }
+  .nav .nav-book { padding: 12px 4px; margin-inline: -4px; font-weight: 700; text-underline-offset: 5px; }
 
   .hero {
     display: grid;

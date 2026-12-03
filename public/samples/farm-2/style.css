@@ -184,7 +184,8 @@ a {
 }
 
 .hero-art--phone {
-  width: min(100%, 480px);
+  /* 12px of air each side, so the ends of "Vegetables" don't run to the screen edge. */
+  width: min(100% - 24px, 480px);
   height: auto;
   aspect-ratio: 390 / 380;
 }

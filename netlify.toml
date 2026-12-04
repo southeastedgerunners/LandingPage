@@ -2,6 +2,10 @@
   command = "npm run build"
   publish = "dist"
 
+# Same major version as CI (.github/workflows/frontend.yml), so a deploy builds on what the tests ran on.
+[build.environment]
+  NODE_VERSION = "22"
+
 # SPA fallback — all non-asset routes serve index.html
 [[redirects]]
   from = "/*"

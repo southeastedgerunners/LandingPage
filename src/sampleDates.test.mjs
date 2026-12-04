@@ -83,6 +83,27 @@ describe('farm-1 (Half Moon Hollow) weekly box', () => {
     visit('farm-1', new Date(2025, 2, 14, 12, 0));
     expect(text('.entry-head')).toMatch(/· full moon$/);
   });
+
+  // The mean cycle can put a full moon on the neighbouring day, depending on the visitor's time zone.
+  const daysApart = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 86400000;
+  const eventDates = () => [...document.querySelectorAll('.events time')].map((el) => el.getAttribute('datetime'));
+
+  it('holds the potluck on the next full moon and the seed swap on the third Monday of January', () => {
+    visit('farm-1', new Date(2025, 2, 1, 11, 0));
+    expect(texts('.events .what-name')).toEqual(['Full-moon potluck', 'Seed swap', 'Bring your own jar']);
+    const [potluck, seedSwap] = eventDates();
+    expect(daysApart(potluck, '2025-03-14'), `potluck on ${potluck}`).toBeLessThanOrEqual(1);
+    expect(seedSwap).toBe('2026-01-19');
+    expect(texts('.events time')[1]).toBe('Jan 19');
+  });
+
+  it('lists the seed swap first when it comes before the next full moon', () => {
+    visit('farm-1', new Date(2027, 0, 10, 11, 0));
+    expect(texts('.events .what-name')).toEqual(['Seed swap', 'Full-moon potluck', 'Bring your own jar']);
+    const [seedSwap, potluck] = eventDates();
+    expect(seedSwap).toBe('2027-01-18');
+    expect(daysApart(potluck, '2027-01-22'), `potluck on ${potluck}`).toBeLessThanOrEqual(1);
+  });
 });
 
 describe('farm-2 (Cane Fork) tour dates', () => {

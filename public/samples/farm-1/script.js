@@ -8,10 +8,8 @@ const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
 const PHASES = ['new moon', 'waxing crescent', 'first quarter', 'waxing gibbous', 'full moon', 'waning gibbous', 'last quarter', 'waning crescent'];
 
 // Mean lunar cycle from a known new moon: right to within a day or so, which is all an almanac line needs.
-function moonPhase(date) {
-  const age = ((((date - KNOWN_NEW_MOON) / 86400000) % SYNODIC_DAYS) + SYNODIC_DAYS) % SYNODIC_DAYS;
-  return PHASES[Math.round((age / SYNODIC_DAYS) * 8) % 8];
-}
+const moonAge = (date) => ((((date - KNOWN_NEW_MOON) / 86400000) % SYNODIC_DAYS) + SYNODIC_DAYS) % SYNODIC_DAYS;
+const moonPhase = (date) => PHASES[Math.round((moonAge(date) / SYNODIC_DAYS) * 8) % 8];
 
 const shortDate = (d) => `${MONTHS[d.getMonth()]} ${d.getDate()}`;
 const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -26,6 +24,24 @@ function dateThePage(now) {
       return new Option(`Week of ${shortDate(start)}`, isoDate(start), weeks === 1, weeks === 1);
     }),
   );
+}
+
+// The potluck is on the next full moon, the seed swap on the third Monday of January. Soonest first, Saturdays last.
+function dateTheDoings(now) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const toFull = (SYNODIC_DAYS / 2 - moonAge(today) + SYNODIC_DAYS) % SYNODIC_DAYS;
+  const fullAt = new Date(today.getTime() + toFull * 86400000);
+  const fullMoon = new Date(fullAt.getFullYear(), fullAt.getMonth(), fullAt.getDate());
+  const thirdMonday = (year) => new Date(year, 0, 1 + ((8 - new Date(year, 0, 1).getDay()) % 7) + 14);
+  const seedSwap = thirdMonday(today.getFullYear()) >= today ? thirdMonday(today.getFullYear()) : thirdMonday(today.getFullYear() + 1);
+
+  const [potluckRow, seedSwapRow] = document.querySelectorAll('.events li');
+  for (const [row, date] of [[potluckRow, fullMoon], [seedSwapRow, seedSwap]]) {
+    const time = row.querySelector('time');
+    time.setAttribute('datetime', isoDate(date));
+    time.textContent = shortDate(date);
+  }
+  if (seedSwap < fullMoon) potluckRow.before(seedSwapRow);
 }
 
 function firstPickup(weekStart) {
@@ -62,4 +78,5 @@ form.addEventListener('submit', (event) => {
 });
 
 dateThePage(new Date());
+dateTheDoings(new Date());
 updateRecap();

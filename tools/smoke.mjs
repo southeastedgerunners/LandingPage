@@ -264,6 +264,26 @@ async function longWordChecks(browser) {
   await context.close();
 }
 
+/** The Privacy Policy says the site sets no cookies and loads no tracking: every page and sample, checked in one browser. */
+async function noCookiesOrThirdPartiesChecks(browser) {
+  const samples = readdirSync(join(root, 'public/samples')).filter((name) => existsSync(join(root, 'public/samples', name, 'index.html')));
+  const paths = ['/', '/privacy', '/terms', '/contact', '/quick-contact', '/demo-lab', '/samples/', ...samples.map((name) => `/samples/${name}/`)];
+  const { page, context } = await newPage(browser, 1280);
+  const offOrigin = new Set();
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (!['data:', 'blob:'].includes(url.protocol) && url.origin !== origin) offOrigin.add(url.origin);
+  });
+  for (const path of paths) {
+    await page.goto(`${origin}${path}`, { waitUntil: 'networkidle' });
+  }
+  const cookies = await context.cookies();
+  const documentCookies = await page.evaluate(() => document.cookie);
+  check(cookies.length === 0 && documentCookies === '', `${paths.length} pages set no cookies`, cookies.map((c) => c.name).join(', '));
+  check(offOrigin.size === 0, `${paths.length} pages request nothing from another origin`, [...offOrigin].join(', '));
+  await context.close();
+}
+
 /** The four samples that used to hard-code dates, opened on a fixed later day: they run and show that day's dates. */
 async function sampleDateChecks(browser) {
   const expected = {
@@ -299,6 +319,7 @@ try {
   await group('broken demo checks ran', () => brokenDemoChecks(browser));
   await group('390px: Demo Lab long-word checks ran', () => longWordChecks(browser));
   await group('sample date checks ran', () => sampleDateChecks(browser));
+  await group('no-cookie checks ran', () => noCookiesOrThirdPartiesChecks(browser));
   await group('1280px: tab order check ran', () => desktopTabOrder(browser));
 } finally {
   await browser.close();

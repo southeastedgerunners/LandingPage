@@ -16,6 +16,7 @@ const DEMO_PAGE_TEST = 'src/pages/DemoLabPage.test.tsx';
 const SAMPLES_TEST = 'src/sampleDates.test.mjs';
 const TERMS = 'src/pages/TermsPage.tsx';
 const TERMS_TEST = 'src/pages/TermsPage.test.tsx';
+const PRIVACY_TEST = 'src/pages/PrivacyPolicyPage.test.tsx';
 
 export const MUTATIONS = [
   {
@@ -441,5 +442,37 @@ export const MUTATIONS = [
     find: 'const [smsConsent, setSmsConsent] = useState(false);',
     replace: 'const [smsConsent, setSmsConsent] = useState(true);',
     tests: [TERMS_TEST],
+  },
+  {
+    id: 'P1',
+    rule: 'the Privacy Policy names every field the intake form collects',
+    file: 'src/pages/PrivacyPolicyPage.tsx',
+    find: 'your business name, your phone',
+    replace: 'your phone',
+    tests: [PRIVACY_TEST],
+  },
+  {
+    id: 'P2',
+    rule: 'a field added to a deployed form must be named in the Privacy Policy',
+    file: 'index.html',
+    find: '      <input type="text" name="industry" />\n',
+    replace: '      <input type="text" name="industry" />\n      <input type="text" name="budget" />\n',
+    tests: [PRIVACY_TEST],
+  },
+  {
+    id: 'P3',
+    rule: 'the Privacy Policy makes no cookie claim',
+    file: 'src/pages/PrivacyPolicyPage.tsx',
+    find: 'This website does not set cookies and does not use analytics, advertising or tracking\n            tools.',
+    replace: 'Our website may use cookies to enhance your browsing experience.',
+    tests: [PRIVACY_TEST],
+  },
+  {
+    id: 'P4',
+    rule: 'the Privacy Policy names Netlify as the service that stores the forms',
+    file: 'src/pages/PrivacyPolicyPage.tsx',
+    find: '<strong>Netlify</strong> hosts this website.',
+    replace: '<strong>A service provider</strong> hosts this website.',
+    tests: [PRIVACY_TEST],
   },
 ];

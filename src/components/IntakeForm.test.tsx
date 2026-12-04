@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import IntakeForm from './IntakeForm';
 
 function fill(label: string, value: string) {
@@ -90,5 +90,66 @@ describe('IntakeForm', () => {
     submit();
     expect(await screen.findByRole('heading', { name: /we've got it/i })).toBeTruthy();
     expect(new URLSearchParams(fetchSpy.mock.calls[0][1].body).get('bot-field')).toBe('spam');
+  });
+
+  it('marks all five required fields on an empty send, focuses the first, and sends nothing', () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    render(<IntakeForm headingId="h" onDone={() => {}} />);
+    submit();
+    const invalid = ['Your Name', 'Business Name', 'Phone Number', 'Email Address', 'How can we help?'];
+    for (const label of invalid) {
+      expect(screen.getByLabelText(label).getAttribute('aria-invalid'), label).toBe('true');
+    }
+    expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(5);
+    expect(document.activeElement).toBe(screen.getByLabelText('Your Name'));
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it.each([404, 500])('shows the email fallback, keeps the input and never says thanks on a %i', async (status) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status })));
+    render(<IntakeForm headingId="h" onDone={() => {}} />);
+    fillRequired();
+    submit();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/couldn’t send that/);
+    expect(alert.querySelector('a')?.getAttribute('href')).toBe('mailto:southeast.edgerunners@gmail.com');
+    expect(screen.queryByRole('heading', { name: /we've got it/i })).toBeNull();
+    expect(screen.getByLabelText<HTMLInputElement>('Business Name').value).toBe('Acme Roofing');
+  });
+
+  it('shows the email fallback when the network fails outright', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    render(<IntakeForm headingId="h" onDone={() => {}} />);
+    fillRequired();
+    submit();
+    expect((await screen.findByRole('alert')).textContent).toMatch(/couldn’t send that/);
+    expect(screen.queryByRole('heading', { name: /we've got it/i })).toBeNull();
+  });
+
+  it('sends one request however many times the button is pressed while sending', async () => {
+    const fetchSpy = vi.fn(() => new Promise<Response>(() => {}));
+    vi.stubGlobal('fetch', fetchSpy);
+    render(<IntakeForm headingId="h" onDone={() => {}} />);
+    fillRequired();
+    const button = screen.getByRole('button', { name: 'Send intake form' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Sending…' })).toBeTruthy());
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('labels the lead as a full intake from the website form', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubGlobal('fetch', fetchSpy);
+    render(<IntakeForm headingId="h" onDone={() => {}} />);
+    fillRequired();
+    submit();
+    await screen.findByRole('heading', { name: /we've got it/i });
+    const body = new URLSearchParams(fetchSpy.mock.calls[0][1].body);
+    expect(body.get('form-name')).toBe('intake');
+    expect(body.get('formType')).toBe('full');
+    expect(body.get('source')).toBe('Website Intake Form');
   });
 });

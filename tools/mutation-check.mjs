@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+// Breaks one rule at a time in a disposable copy of the repo and runs the tests that should
+// notice. Usage: node tools/mutation-check.mjs [--dir <scratch dir>] [id ...]
+//
+// caught   the named tests ran and at least one assertion failed
+// survived every named test passed, so nothing guards that rule
+// invalid  the mutation didn't apply, or the tests couldn't run (a crash is not a catch)
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { MUTATIONS } from './mutations.mjs';
+
+const root = resolve(import.meta.dirname, '..');
+const args = process.argv.slice(2);
+const dirFlag = args.indexOf('--dir');
+const base = dirFlag >= 0 ? resolve(args[dirFlag + 1]) : tmpdir();
+const only = args.filter((arg, i) => !(i === dirFlag || i === dirFlag + 1));
+const chosen = only.length ? MUTATIONS.filter((m) => only.includes(m.id)) : MUTATIONS;
+
+mkdirSync(base, { recursive: true });
+const copy = mkdtempSync(join(base, 'landingpage-mutants-'));
+for (const entry of ['src', 'public', 'index.html', 'package.json', 'tsconfig.json', 'vite.config.ts']) {
+  cpSync(join(root, entry), join(copy, entry), { recursive: true });
+}
+symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'), 'dir');
+console.log(`disposable copy: ${copy}\n`);
+
+function runTests(tests) {
+  const report = join(copy, 'vitest-report.json');
+  rmSync(report, { force: true });
+  const run = spawnSync('npx', ['vitest', 'run', ...tests, '--reporter=json', `--outputFile=${report}`], {
+    cwd: copy,
+    encoding: 'utf8',
+  });
+  if (!existsSync(report)) return { exit: run.status, results: null, raw: run.stderr };
+  return { exit: run.status, results: JSON.parse(readFileSync(report, 'utf8')) };
+}
+
+function classify({ exit, results }) {
+  if (!results) return { verdict: 'invalid', why: 'no test report' };
+  const loadErrors = results.testResults.filter((file) => file.assertionResults.length === 0);
+  if (loadErrors.length) return { verdict: 'invalid', why: `suite failed to load: ${loadErrors[0].message?.split('\n')[0]}` };
+  if (results.numTotalTests === 0) return { verdict: 'invalid', why: 'no tests ran' };
+  const failed = results.testResults.flatMap((file) => file.assertionResults.filter((t) => t.status === 'failed'));
+  if (exit === 0 && failed.length === 0) return { verdict: 'survived', why: `${results.numPassedTests} passed` };
+  if (failed.length === 0) return { verdict: 'invalid', why: `exit ${exit} with no failed assertion` };
+  const first = failed[0];
+  const message = (first.failureMessages[0] ?? '').split('\n')[0].slice(0, 140);
+  return { verdict: 'caught', why: `${failed.length} failed; first: "${first.title}": ${message}` };
+}
+
+const tally = { caught: 0, survived: 0, invalid: 0 };
+for (const mutation of chosen) {
+  const file = join(copy, mutation.file);
+  const original = readFileSync(file, 'utf8');
+  const count = original.split(mutation.find).length - 1;
+  let outcome;
+  if (count !== 1) {
+    outcome = { verdict: 'invalid', why: `expected the target text once in ${mutation.file}, found ${count}` };
+  } else {
+    writeFileSync(file, original.replace(mutation.find, mutation.replace));
+    try {
+      outcome = classify(runTests(mutation.tests));
+    } finally {
+      writeFileSync(file, original);
+    }
+  }
+  tally[outcome.verdict] += 1;
+  console.log(`${outcome.verdict.padEnd(8)} ${mutation.id.padEnd(4)} ${mutation.rule}\n         ${outcome.why}`);
+}
+
+const clean = classify(runTests(['src']));
+console.log(`\nrestored copy: ${clean.verdict === 'survived' ? 'all tests pass' : `NOT CLEAN (${clean.why})`}`);
+console.log(`${chosen.length} mutations: ${tally.caught} caught, ${tally.survived} survived, ${tally.invalid} invalid`);
+process.exitCode = tally.caught === chosen.length && clean.verdict === 'survived' ? 0 : 1;

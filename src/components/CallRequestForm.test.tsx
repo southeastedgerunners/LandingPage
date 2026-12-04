@@ -127,4 +127,52 @@ describe('CallRequestForm', () => {
     expect(await screen.findByRole('heading', { name: /call you soon/i })).toBeTruthy();
     expect(new URLSearchParams(fetchSpy.mock.calls[0][1].body).get('bot-field')).toBe('spam');
   });
+
+  it('on a send with no name, marks the name, focuses it and sends nothing', () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    render(<CallRequestForm headingId="h" onDone={() => {}} />);
+    fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '6065551234' } });
+    fireEvent.click(submitButton());
+    const name = screen.getByLabelText('Your Name');
+    expect(name.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText('Enter your name.')).toBeTruthy();
+    expect(document.activeElement).toBe(name);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('shows the email fallback when the network fails outright', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    render(<CallRequestForm headingId="h" onDone={() => {}} />);
+    fillValidForm();
+    fireEvent.click(submitButton());
+    expect((await screen.findByRole('alert')).textContent).toMatch(/couldn’t send that/);
+    expect(screen.queryByRole('heading', { name: /call you soon/i })).toBeNull();
+  });
+
+  it('sends one request however many times the button is pressed while sending', async () => {
+    const fetchSpy = vi.fn(() => new Promise<Response>(() => {}));
+    vi.stubGlobal('fetch', fetchSpy);
+    render(<CallRequestForm headingId="h" onDone={() => {}} />);
+    fillValidForm();
+    const button = submitButton();
+    fireEvent.click(button);
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Sending…' })).toBeTruthy());
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('labels the lead as a quick call request from the website', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubGlobal('fetch', fetchSpy);
+    render(<CallRequestForm headingId="h" onDone={() => {}} />);
+    fillValidForm();
+    fireEvent.click(submitButton());
+    await screen.findByRole('heading', { name: /call you soon/i });
+    const body = new URLSearchParams(fetchSpy.mock.calls[0][1].body);
+    expect(body.get('form-name')).toBe('call-request');
+    expect(body.get('formType')).toBe('quick');
+    expect(body.get('source')).toBe('Website Call Request');
+  });
 });

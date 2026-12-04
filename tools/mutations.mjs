@@ -328,4 +328,20 @@ export const MUTATIONS = [
     replace: 'const TIMEOUT_MS = 10000;',
     tests: ['src/lib/submitLead.test.ts'],
   },
+  {
+    id: 'V14a',
+    rule: 'a failed call request leaves its dialog holding the input',
+    file: CALL,
+    find: "    if (result === 'sent') {\n      onSent?.();\n",
+    replace: "    onSent?.();\n    if (result === 'sent') {\n",
+    tests: [CONTEXT_TEST],
+  },
+  {
+    id: 'V14b',
+    rule: 'a failed intake send leaves its dialog holding the input',
+    file: INTAKE,
+    find: "    if (result === 'sent') {\n      onSent?.();\n",
+    replace: "    onSent?.();\n    if (result === 'sent') {\n",
+    tests: [HOME_TEST],
+  },
 ];

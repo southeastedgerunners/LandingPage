@@ -66,8 +66,8 @@ function isLead(v: unknown): v is Lead {
 }
 
 /**
- * Reads what this tab saved. Anything that isn't a whole, current demo (an old shape, a hand
- * edit, a half write) gives null, so the demo starts over instead of crashing the page.
+ * Reads what this tab saved. Anything that isn't a whole, current demo (an older shape or a
+ * hand edit) gives null, so the demo starts over instead of crashing the page.
  */
 function parseSaved(raw: string): SavedState | null {
   const saved: unknown = JSON.parse(raw);

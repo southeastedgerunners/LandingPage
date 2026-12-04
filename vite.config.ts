@@ -6,5 +6,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
+    // Worktrees under .claude/ would otherwise be collected as a second copy of the suite.
+    include: ['src/**/*.test.{ts,tsx,mjs}'],
+    exclude: ['**/node_modules/**', '.claude/**'],
   },
 });

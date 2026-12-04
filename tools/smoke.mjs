@@ -82,12 +82,23 @@ function scrollSettled(page) {
 }
 
 async function newPage(browser, width, height = 800) {
-  const context = await browser.newContext({ viewport: { width, height }, isMobile: width <= 430, hasTouch: width <= 430 });
+  // Normal motion, so a menu jump runs the smooth scroll that used to overshoot.
+  const context = await browser.newContext({
+    viewport: { width, height },
+    isMobile: width <= 430,
+    hasTouch: width <= 430,
+    reducedMotion: 'no-preference',
+  });
   context.setDefaultTimeout(5000);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   return { page, context, errors };
+}
+
+/** Gives the page up to 5 s to reach a state, then moves on, so a page that never gets there fails a check, not a wait. */
+async function settle(page, reached) {
+  await page.waitForFunction(reached, null, { timeout: 5000 }).catch(() => {});
 }
 
 const activeLabel = (page) => page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
@@ -187,11 +198,14 @@ async function brokenDemoChecks(browser) {
   await page.goto(`${origin}/`);
   await page.evaluate(() => sessionStorage.setItem('edgerunners-demo-lab', '{"version":1,"leads":[null]}'));
   await page.goto(`${origin}/demo-lab`);
-  await page.getByRole('tab', { name: /Owner/ }).click();
+  await settle(page, () => document.body.textContent.includes('Dana Whitt'));
+  const ownerTab = page.getByRole('tab', { name: /Owner/ });
+  if (await ownerTab.count()) await ownerTab.click();
   const seeded = await page.getByText('Dana Whitt').first().isVisible();
-  const heading = await page.getByRole('heading', { level: 1 }).textContent();
-  check(seeded && heading === 'Try the software before you talk to us.',
-    '390px: a saved demo of {"version":1,"leads":[null]} loads the sample leads, not a blank page');
+  const headings = await page.getByRole('heading', { level: 1 }).allTextContents();
+  check(seeded && headings[0] === 'Try the software before you talk to us.',
+    '390px: a saved demo of {"version":1,"leads":[null]} loads the sample leads, not a blank page',
+    `sample lead visible: ${seeded}, h1: ${JSON.stringify(headings)}`);
   check(errors.length === 0, '390px: no page errors with the broken saved demo', errors.join('; '));
   await context.close();
 
@@ -199,10 +213,12 @@ async function brokenDemoChecks(browser) {
   const broken = await newPage(browser, 390);
   await broken.page.addInitScript(() => { delete Crypto.prototype.randomUUID; });
   await broken.page.goto(`${origin}/demo-lab`);
+  await settle(broken.page, () => document.body.textContent.includes('demo stopped working'));
   const fallback = await broken.page.getByRole('alert').filter({ hasText: 'demo stopped working' }).isVisible();
   const startOver = await broken.page.getByRole('button', { name: 'Start over' }).isVisible();
   const header = await broken.page.getByRole('button', { name: 'Menu' }).isVisible();
-  check(fallback && startOver && header, '390px: a demo that fails to render shows Start over and keeps the rest of the site');
+  check(fallback && startOver && header, '390px: a demo that fails to render shows Start over and keeps the rest of the site',
+    `alert: ${fallback}, Start over: ${startOver}, header: ${header}`);
   await broken.context.close();
 }
 

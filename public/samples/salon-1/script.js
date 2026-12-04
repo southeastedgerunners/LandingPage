@@ -64,6 +64,41 @@ document.querySelector('.set-list').addEventListener('change', (event) => {
 });
 
 const today = document.querySelector('.today');
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const CLOSING_HOUR = 19;
+const longDate = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
+// The next five days the studio is open, counted from today, or from tomorrow once it has closed.
+function openDays(now) {
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (now.getHours() >= CLOSING_HOUR ? 1 : 0));
+  const days = [];
+  for (; days.length < 5; day.setDate(day.getDate() + 1)) {
+    if (DAYS[WEEKDAYS[day.getDay()]]) days.push(new Date(day));
+  }
+  return days;
+}
+
+const now = new Date();
+const days = openDays(now);
+const firstKey = WEEKDAYS[days[0].getDay()];
+const isToday = days[0].toDateString() === now.toDateString();
+
+form.querySelectorAll('input[name="day"]').forEach((input, i) => {
+  input.value = WEEKDAYS[days[i].getDay()];
+  input.checked = i === 0;
+  input.nextElementSibling.querySelector('.dow').textContent = input.value.toUpperCase();
+  input.nextElementSibling.querySelector('.dom').textContent = String(days[i].getDate());
+});
+showDay(firstKey);
+
+document.getElementById('today-label').textContent = isToday ? 'OPEN TODAY' : 'NEXT OPEN';
+today.querySelector('.today-date').textContent = longDate.format(days[0]);
+setText('[data-today-when]', isToday ? 'today' : DAYS[firstKey].name);
+today.querySelectorAll('input[name="today-time"]').forEach((input, i) => {
+  input.value = DAYS[firstKey].times[i];
+  input.nextElementSibling.lastChild.textContent = input.value;
+});
+setText('[data-today-time]', checked(today, 'today-time').value);
 
 
 today.addEventListener('change', (event) => {
@@ -73,8 +108,8 @@ today.addEventListener('change', (event) => {
 today.addEventListener('submit', (event) => {
   event.preventDefault();
   const time = checked(today, 'today-time').value;
-  form.querySelector('input[name="day"][value="fri"]').checked = true;
-  showDay('fri');
+  form.querySelector(`input[name="day"][value="${firstKey}"]`).checked = true;
+  showDay(firstKey);
   timeRadios.find((radio) => radio.value === time).checked = true;
   renderRecap();
   document.getElementById('book').scrollIntoView({ block: 'start' });

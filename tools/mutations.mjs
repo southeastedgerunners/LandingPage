@@ -13,6 +13,7 @@ const APP_TEST = 'src/App.test.tsx';
 const GATEWAY = 'src/demo-lab/gateway.ts';
 const GATEWAY_TEST = 'src/demo-lab/gateway.test.ts';
 const DEMO_PAGE_TEST = 'src/pages/DemoLabPage.test.tsx';
+const SAMPLES_TEST = 'src/sampleDates.test.mjs';
 
 export const MUTATIONS = [
   {
@@ -238,5 +239,45 @@ export const MUTATIONS = [
     find: 'fallback={() => <SiteError />}',
     replace: 'fallback={() => null}',
     tests: [APP_TEST],
+  },
+  {
+    id: 'X1a',
+    rule: "salon-1 says OPEN TODAY only on a day it's open",
+    file: 'public/samples/salon-1/script.js',
+    find: "isToday ? 'OPEN TODAY' : 'NEXT OPEN'",
+    replace: "'OPEN TODAY'",
+    tests: [SAMPLES_TEST],
+  },
+  {
+    id: 'X1b',
+    rule: 'salon-2 offers only Tuesday to Saturday',
+    file: 'public/samples/salon-2/script.js',
+    find: 'if (day.getDay() >= 2)',
+    replace: 'if (day.getDay() >= 1)',
+    tests: [SAMPLES_TEST],
+  },
+  {
+    id: 'X1c',
+    rule: 'farm-1 names the nearest moon phase',
+    file: 'public/samples/farm-1/script.js',
+    find: 'Math.round((age / SYNODIC_DAYS) * 8)',
+    replace: 'Math.floor((age / SYNODIC_DAYS) * 8)',
+    tests: [SAMPLES_TEST],
+  },
+  {
+    id: 'X1d',
+    rule: 'farm-2 lists its tour soonest first',
+    file: 'public/samples/farm-2/script.js',
+    find: 'rows.sort((a, b) => a.date - b.date).forEach',
+    replace: 'rows.forEach',
+    tests: [SAMPLES_TEST],
+  },
+  {
+    id: 'X1e',
+    rule: 'farm-2 counts the nth Saturday of a month correctly',
+    file: 'public/samples/farm-2/script.js',
+    find: 'plusDays(nextSaturday(new Date(year, month, 1)), 7 * (n - 1))',
+    replace: 'plusDays(nextSaturday(new Date(year, month, 1)), 7 * n)',
+    tests: [SAMPLES_TEST],
   },
 ];

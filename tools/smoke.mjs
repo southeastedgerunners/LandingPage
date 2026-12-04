@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Headless browser checks on the built site: phone menu, intake sheet, broken demo state.
+// Headless browser checks on the built site: phone menu, intake sheet, broken demo state, sample dates.
 // Run `npm run smoke` (builds first). Always headless with the GPU off.
 // Viewports are emulated in Chromium; this is not a real phone, Safari or Firefox.
 import { spawn } from 'node:child_process';
@@ -206,12 +206,31 @@ async function brokenDemoChecks(browser) {
   await broken.context.close();
 }
 
+/** The four samples that used to hard-code dates, opened on a fixed later day: they run and show that day's dates. */
+async function sampleDateChecks(browser) {
+  const expected = {
+    'salon-1': ['.today-date', 'Wednesday, Mar 10'],
+    'salon-2': ['.field--day .field-aside', 'March'],
+    'farm-1': ['.entry-head', 'Week of Mar 8'],
+    'farm-2': ['.date-row__date', 'Mar 13'],
+  };
+  for (const [sample, [selector, text]] of Object.entries(expected)) {
+    const { page, context, errors } = await newPage(browser, 390);
+    await page.clock.setFixedTime(new Date(2027, 2, 10, 11, 0));
+    await page.goto(`${origin}/samples/${sample}/`);
+    const shown = await page.locator(selector).first().textContent();
+    check(shown.includes(text) && errors.length === 0, `390px: ${sample} on 2027-03-10 shows "${text}"`, `shows "${shown.trim()}"${errors.length ? `; errors: ${errors.join('; ')}` : ''}`);
+    await context.close();
+  }
+}
+
 const server = await startPreview();
 const browser = await chromium.launch({ headless: true, executablePath: headlessShell(), args: ['--disable-gpu'] });
 try {
   for (const width of PHONE_WIDTHS) await group(`${width}px: menu checks ran`, () => menuChecks(browser, width));
   for (const width of [320, 390]) await group(`${width}px: intake sheet checks ran`, () => intakeSheetChecks(browser, width));
   await group('broken demo checks ran', () => brokenDemoChecks(browser));
+  await group('sample date checks ran', () => sampleDateChecks(browser));
   await group('1280px: tab order check ran', () => desktopTabOrder(browser));
 } finally {
   await browser.close();

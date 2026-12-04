@@ -62,6 +62,29 @@
     }
   }
 
+  // The day radios become the next five open days (Tuesday to Saturday), from today. Saturdays close early.
+  function datePicker() {
+    const longDay = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
+    const shortDay = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
+    const monthName = new Intl.DateTimeFormat('en-US', { month: 'long' });
+    const now = new Date();
+    const days = [];
+    for (const day = new Date(now.getFullYear(), now.getMonth(), now.getDate()); days.length < 5; day.setDate(day.getDate() + 1)) {
+      if (day.getDay() >= 2) days.push(new Date(day));
+    }
+    form.querySelectorAll('input[name="day"]').forEach((input, i) => {
+      const day = days[i];
+      input.value = String(day.getDate());
+      input.dataset.day = longDay.format(day);
+      input.dataset.month = monthName.format(day);
+      input.dataset.closes = day.getDay() === 6 ? '15:00' : '18:00';
+      input.nextElementSibling.querySelector('.day-name').textContent = shortDay.format(day);
+      input.nextElementSibling.querySelector('.day-num').textContent = input.value;
+    });
+    const months = [...new Set(days.map((day) => monthName.format(day)))];
+    form.querySelector('.field--day .field-aside').textContent = months.join(' and ');
+  }
+
   function render() {
     updateTimes();
     const shade = checked('shade');
@@ -74,6 +97,7 @@
     bind('price', `$${service.dataset.price}`);
     bind('day-name', day.dataset.day);
     bind('day-num', day.value);
+    bind('month', day.dataset.month);
     bind('time', checked('time').value);
     document.querySelectorAll('.service-list li').forEach((li) => li.classList.toggle('is-chosen', li.dataset.service === service.value));
     arrangeFan(shade.value);
@@ -101,5 +125,6 @@
     confirmation.hidden = false;
   });
 
+  datePicker();
   render();
 })();

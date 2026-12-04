@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSimulatedGateway, STORAGE_KEY } from './gateway';
+import { seedLeads } from './blackbriar';
 import type { LeadRequest } from './leads';
 
 function memoryStorage() {
@@ -102,5 +103,32 @@ describe('simulated lead desk', () => {
     expect((await desk.list())[0].name).toBe('Jamie Collins');
     expect((await desk.reset()).map((l) => l.name)).not.toContain('Jamie Collins');
     expect((await desk.list()).map((l) => l.name)).not.toContain('Jamie Collins');
+  });
+});
+
+describe('saved demo that no longer fits the model', () => {
+  const seedNames = seedLeads(NOW).map((lead) => lead.name);
+  const valid = () => seedLeads(NOW)[0];
+
+  it.each([
+    ['a null lead', '{"version":1,"leads":[null],"submissions":{}}'],
+    ['a null lead and no submissions', '{"version":1,"leads":[null]}'],
+    ['an empty lead', '{"version":1,"leads":[{}],"submissions":{}}'],
+    ['an unknown status', JSON.stringify({ version: 1, leads: [{ ...valid(), status: 'archived' }], submissions: {} })],
+    ['an unreadable time', JSON.stringify({ version: 1, leads: [{ ...valid(), receivedAt: 'yesterday' }], submissions: {} })],
+    ['a broken event', JSON.stringify({ version: 1, leads: [{ ...valid(), events: [{ kind: 'note' }] }], submissions: {} })],
+    ['a broken task', JSON.stringify({ version: 1, leads: [{ ...valid(), tasks: [{ id: 't' }] }], submissions: {} })],
+    ['submissions that are not a map', JSON.stringify({ version: 1, leads: [valid()], submissions: null })],
+    ['text that is not JSON', '{"version":1,'],
+  ])('starts again from the sample leads when it holds %s', async (_, saved) => {
+    const storage = memoryStorage();
+    storage.setItem(STORAGE_KEY, saved);
+    expect((await gateway(storage).list()).map((lead) => lead.name)).toEqual(seedNames);
+  });
+
+  it('keeps a saved demo that does fit', async () => {
+    const storage = memoryStorage();
+    await gateway(storage).submit(request);
+    expect((await gateway(storage).list())[0].name).toBe('Jamie Collins');
   });
 });

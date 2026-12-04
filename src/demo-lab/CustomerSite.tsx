@@ -1,6 +1,7 @@
 import { useId, useRef, useState, useEffect } from 'react';
 import { FieldError, fieldA11y, focusFirstInvalid } from '../components/FormMessages';
-import { formatPhone, isCompletePhone } from '../lib/phone';
+import { formatPhone, phoneError } from '../lib/phone';
+import { MAX_LENGTH } from '../lib/fieldLimits';
 import { BUSINESS, SAMPLE_INQUIRY, SERVICES } from './blackbriar';
 import { dollars } from './format';
 import type { LeadRequest } from './leads';
@@ -36,7 +37,7 @@ function CustomerSite({ phase, sentName, onSubmit, onSendAnother, onShowOwner }:
 
   const errors: Record<(typeof FIELD_ORDER)[number], string | undefined> = {
     name: form.name.trim() ? undefined : 'Enter your name.',
-    phone: isCompletePhone(form.phone) ? undefined : 'Enter a 10‑digit phone number.',
+    phone: phoneError(form.phone),
     email: !form.email.trim() || EMAIL_PATTERN.test(form.email.trim()) ? undefined : 'Enter an email address like name@example.com.',
     vehicle: form.vehicle.trim() ? undefined : 'Tell us the year, make and model.',
     service: form.service ? undefined : 'Pick the service you want.',
@@ -124,14 +125,14 @@ function CustomerSite({ phase, sentName, onSubmit, onSendAnother, onShowOwner }:
               <div className="bb__row">
                 <div className="bb__field">
                   <label htmlFor={`${uid}-name`}>Name</label>
-                  <input id={`${uid}-name`} name="name" autoComplete="off" value={form.name}
+                  <input id={`${uid}-name`} name="name" autoComplete="off" maxLength={MAX_LENGTH.name} value={form.name}
                     onChange={(e) => update('name', e.target.value)} readOnly={busy} {...a11y('name')} />
                   <FieldError id={`${uid}-name-error`} message={show('name')} />
                 </div>
                 <div className="bb__field">
                   <label htmlFor={`${uid}-phone`}>Mobile number</label>
                   <input id={`${uid}-phone`} name="phone" type="tel" inputMode="tel" autoComplete="off"
-                    placeholder="(606) 555-0100" value={form.phone}
+                    placeholder="(606) 555-0100" maxLength={MAX_LENGTH.phone} value={form.phone}
                     onChange={(e) => update('phone', e.target.value)} readOnly={busy} {...a11y('phone')} />
                   <FieldError id={`${uid}-phone-error`} message={show('phone')} />
                 </div>
@@ -139,13 +140,13 @@ function CustomerSite({ phase, sentName, onSubmit, onSendAnother, onShowOwner }:
               <div className="bb__row">
                 <div className="bb__field">
                   <label htmlFor={`${uid}-email`}>Email <span className="bb__optional">(optional)</span></label>
-                  <input id={`${uid}-email`} name="email" type="email" autoComplete="off" value={form.email}
+                  <input id={`${uid}-email`} name="email" type="email" autoComplete="off" maxLength={MAX_LENGTH.email} value={form.email}
                     onChange={(e) => update('email', e.target.value)} readOnly={busy} {...a11y('email')} />
                   <FieldError id={`${uid}-email-error`} message={show('email')} />
                 </div>
                 <div className="bb__field">
                   <label htmlFor={`${uid}-vehicle`}>Vehicle</label>
-                  <input id={`${uid}-vehicle`} name="vehicle" autoComplete="off" placeholder="Year, make, model"
+                  <input id={`${uid}-vehicle`} name="vehicle" autoComplete="off" placeholder="Year, make, model" maxLength={MAX_LENGTH.shortText}
                     value={form.vehicle} onChange={(e) => update('vehicle', e.target.value)} readOnly={busy} {...a11y('vehicle')} />
                   <FieldError id={`${uid}-vehicle-error`} message={show('vehicle')} />
                 </div>
@@ -172,7 +173,7 @@ function CustomerSite({ phase, sentName, onSubmit, onSendAnother, onShowOwner }:
               </fieldset>
               <div className="bb__field">
                 <label htmlFor={`${uid}-message`}>Anything we should know? <span className="bb__optional">(optional)</span></label>
-                <textarea id={`${uid}-message`} name="message" rows={3} value={form.message}
+                <textarea id={`${uid}-message`} name="message" rows={3} maxLength={MAX_LENGTH.message} value={form.message}
                   onChange={(e) => update('message', e.target.value)} readOnly={busy} />
               </div>
               <label className="bb__check">

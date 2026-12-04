@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import HomePage from './HomePage';
@@ -61,5 +61,29 @@ describe('hero headline', () => {
     vi.stubGlobal('IntersectionObserver', undefined);
     renderExample();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Let the busywork run itself.');
+  });
+});
+
+describe('intake dialog', () => {
+  it('shows a fresh form on reopening after a success closed with Escape', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+    renderExample();
+    const openIntake = () => fireEvent.click(screen.getAllByRole('button', { name: /intake form/i })[0]);
+    openIntake();
+    for (const [label, value] of [
+      ['Your Name', 'Dana'],
+      ['Business Name', 'Acme Roofing'],
+      ['Phone Number', '6065551234'],
+      ['Email Address', 'dana@acmeroofing.com'],
+      ['How can we help?', 'Missed-call text back'],
+    ]) {
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Send intake form' }));
+    await screen.findByRole('heading', { name: /we've got it/i });
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+    openIntake();
+    expect(screen.queryByRole('heading', { name: /we've got it/i })).toBeNull();
+    expect(screen.getByLabelText<HTMLInputElement>('Business Name').value).toBe('');
   });
 });

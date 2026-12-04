@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import InquiryDemo from '../demo-lab/InquiryDemo';
+import { clearSavedDemo } from '../demo-lab/gateway';
+import ErrorBoundary from '../components/ErrorBoundary';
 import { useCallRequest } from '../components/CallRequestContext';
 import { contactRegion } from '../components/PhoneCallBar';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -36,7 +38,25 @@ function DemoLabPage() {
             website’s form feeds the lead desk directly.
           </p>
         </div>
-        <InquiryDemo />
+        <ErrorBoundary
+          fallback={(retry) => (
+            <div className="lab__failed" role="alert">
+              <p>The demo stopped working in this tab. Start over to load the sample leads again. Nothing you typed was sent anywhere.</p>
+              <button
+                type="button"
+                className="cta-button"
+                onClick={() => {
+                  clearSavedDemo();
+                  retry();
+                }}
+              >
+                Start over
+              </button>
+            </div>
+          )}
+        >
+          <InquiryDemo />
+        </ErrorBoundary>
       </section>
 
       <section className="demo-lab__real" aria-labelledby="real-title">

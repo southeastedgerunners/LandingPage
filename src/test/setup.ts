@@ -17,3 +17,6 @@ if (!HTMLDialogElement.prototype.close) {
     this.dispatchEvent(new Event('close'));
   };
 }
+
+// jsdom has no layout, so window.scrollTo only logs "Not implemented". Tests that care stub it themselves.
+window.scrollTo = () => {};

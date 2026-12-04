@@ -3,6 +3,7 @@ import { BUSINESS, SAMPLE_FOLLOW_UP, SAMPLE_NOTE, serviceNamed } from './blackbr
 import { dollars, dueLabel, tomorrow, whenLabel } from './format';
 import { LEAD_STATUSES, STATUS_LABELS, type Lead, type LeadEvent, type LeadStatus } from './leads';
 import type { OwnerChange } from './gateway';
+import { MAX_LENGTH } from '../lib/fieldLimits';
 
 interface Props {
   leads: Lead[];
@@ -131,7 +132,7 @@ const OwnerDesk = forwardRef<HTMLHeadingElement, Props>(function OwnerDesk(
 
           <form className="desk__note" onSubmit={addNote}>
             <label htmlFor={`${uid}-note`}>Add a note</label>
-            <textarea id={`${uid}-note`} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+            <textarea id={`${uid}-note`} rows={2} maxLength={MAX_LENGTH.note} value={note} onChange={(e) => setNote(e.target.value)} />
             <div className="desk__note-actions">
               <button type="submit" className="cta-button cta-button--compact" disabled={!note.trim()}>Save note</button>
               <button type="button" className="text-link" onClick={() => setNote(SAMPLE_NOTE)}>Use a sample note</button>

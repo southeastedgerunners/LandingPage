@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import Modal from './Modal';
 import CallRequestForm from './CallRequestForm';
+import { useLeadDialog } from './useLeadDialog';
 
 const CallRequestContext = createContext<() => void>(() => {});
 
@@ -11,20 +12,13 @@ export function useCallRequest() {
 
 /** Owns the single site-wide "Request a Call" dialog so the header and page CTAs share it. */
 export function CallRequestProvider({ children }: { children: ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
-  // Bumped after a successful send so the next opening starts with a fresh form.
-  const [formKey, setFormKey] = useState(0);
-  const close = () => setIsOpen(false);
-  const finish = () => {
-    setIsOpen(false);
-    setFormKey(k => k + 1);
-  };
+  const dialog = useLeadDialog();
 
   return (
-    <CallRequestContext.Provider value={() => setIsOpen(true)}>
+    <CallRequestContext.Provider value={dialog.open}>
       {children}
-      <Modal isOpen={isOpen} onClose={close} labelledBy="call-title" size="slim">
-        <CallRequestForm key={formKey} headingId="call-title" onDone={finish} />
+      <Modal isOpen={dialog.isOpen} onClose={dialog.close} labelledBy="call-title" size="slim">
+        <CallRequestForm key={dialog.formKey} headingId="call-title" onSent={dialog.markSent} onDone={dialog.close} />
       </Modal>
     </CallRequestContext.Provider>
   );

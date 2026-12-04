@@ -4,7 +4,8 @@ import FormStatus from './FormStatus';
 import Honeypot from './Honeypot';
 import { FieldError, SubmitError, fieldA11y, focusFirstInvalid } from './FormMessages';
 import { RESPONSE_PROMISE } from '../lib/contact';
-import { formatPhone, isCompletePhone } from '../lib/phone';
+import { formatPhone, phoneError } from '../lib/phone';
+import { MAX_LENGTH } from '../lib/fieldLimits';
 import { statusFor, submitLead, type SubmitStatus } from '../lib/submitLead';
 import './forms.css';
 
@@ -12,6 +13,8 @@ interface Props {
   headingId: string;
   headingLevel?: 'h1' | 'h2';
   onDone: () => void;
+  /** Called once the lead is accepted, before the success screen shows. */
+  onSent?: () => void;
   doneLabel?: string;
 }
 
@@ -43,7 +46,7 @@ function emailError(value: string): string | undefined {
   return undefined;
 }
 
-function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done' }: Props) {
+function IntakeForm({ headingId, headingLevel = 'h2', onDone, onSent, doneLabel = 'Done' }: Props) {
   const [form, setForm] = useState(EMPTY);
   const [smsConsent, setSmsConsent] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -55,7 +58,7 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
   const errors: Record<string, string | undefined> = {
     'contactName': form.contactName.trim() ? undefined : 'Enter your name.',
     'businessName': form.businessName.trim() ? undefined : 'Enter your business name.',
-    'phone': isCompletePhone(form.phone) ? undefined : 'Enter a 10‑digit phone number.',
+    'phone': phoneError(form.phone),
     'email': emailError(form.email),
     'message': form.message.trim() ? undefined : 'Tell us a little about what you need.',
   };
@@ -82,6 +85,7 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
     });
     setStatus(statusFor(result));
     if (result === 'sent') {
+      onSent?.();
       setForm(EMPTY);
       setSmsConsent(false);
       setAttempted(false);
@@ -118,7 +122,7 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
             <input
               id={`${uid}-contactName`} name="contactName" type="text"
               value={form.contactName} onChange={handleChange}
-              required autoComplete="name" placeholder="e.g. John Smith"
+              required autoComplete="name" placeholder="e.g. John Smith" maxLength={MAX_LENGTH.name}
               readOnly={busy} {...a11y('contactName')}
             />
             <FieldError id={`${uid}-contactName-error`} message={show('contactName')} />
@@ -128,7 +132,7 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
             <input
               id={`${uid}-businessName`} name="businessName" type="text"
               value={form.businessName} onChange={handleChange}
-              required autoComplete="organization" placeholder="e.g. Acme Roofing"
+              required autoComplete="organization" placeholder="e.g. Acme Roofing" maxLength={MAX_LENGTH.name}
               readOnly={busy} {...a11y('businessName')}
             />
             <FieldError id={`${uid}-businessName-error`} message={show('businessName')} />
@@ -141,7 +145,7 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
             <input
               id={`${uid}-phone`} name="phone" type="tel" inputMode="tel"
               value={form.phone} onChange={handleChange}
-              required autoComplete="tel" placeholder="e.g. (606) 555-1234"
+              required autoComplete="tel" placeholder="e.g. (606) 555-1234" maxLength={MAX_LENGTH.phone}
               readOnly={busy} {...a11y('phone')}
             />
             <FieldError id={`${uid}-phone-error`} message={show('phone')} />
@@ -151,7 +155,7 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
             <input
               id={`${uid}-email`} name="email" type="email"
               value={form.email} onChange={handleChange}
-              required autoComplete="email" placeholder="e.g. john@acmeroofing.com"
+              required autoComplete="email" placeholder="e.g. john@acmeroofing.com" maxLength={MAX_LENGTH.email}
               readOnly={busy} {...a11y('email')}
             />
             <FieldError id={`${uid}-email-error`} message={show('email')} />
@@ -166,7 +170,7 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
             <input
               id={`${uid}-website`} name="website" type="text"
               value={form.website} onChange={handleChange}
-              autoComplete="url" placeholder="e.g. acmeroofing.com"
+              autoComplete="url" placeholder="e.g. acmeroofing.com" maxLength={MAX_LENGTH.website}
               readOnly={busy}
             />
           </div>
@@ -177,7 +181,7 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
             <input
               id={`${uid}-industry`} name="industry" type="text"
               value={form.industry} onChange={handleChange}
-              placeholder="e.g. Roofing"
+              placeholder="e.g. Roofing" maxLength={MAX_LENGTH.shortText}
               readOnly={busy}
             />
           </div>
@@ -190,6 +194,7 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
             value={form.message} onChange={handleChange}
             rows={3}
             required
+            maxLength={MAX_LENGTH.message}
             placeholder="e.g. We need help with missed-call text back and appointment reminders…"
             readOnly={busy} {...a11y('message')}
           />

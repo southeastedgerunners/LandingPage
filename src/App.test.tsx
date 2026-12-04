@@ -14,6 +14,7 @@ function renderAt(path: string) {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('routes', () => {
@@ -69,6 +70,20 @@ describe('routes', () => {
   });
 });
 
+describe('when a page fails to render', () => {
+  it('shows a way forward with the email fallback instead of a blank page', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(Date.prototype, 'getFullYear').mockImplementation(() => {
+      throw new Error('render failure');
+    });
+    expect(() => renderAt('/'), 'the error escapes and blanks the site').not.toThrow();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Something went wrong on this page');
+    expect(screen.getByRole('link', { name: 'southeast.edgerunners@gmail.com' }).getAttribute('href'))
+      .toBe('mailto:southeast.edgerunners@gmail.com');
+    expect(screen.getByRole('link', { name: 'Go to the homepage' }).getAttribute('href')).toBe('/');
+  });
+});
+
 describe('site navigation', () => {
   function stubScrolling() {
     const scrollIntoView = vi.fn();
@@ -118,6 +133,36 @@ describe('site navigation', () => {
     fireEvent.click(button);
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Demo Lab' }));
     expect(screen.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('closes the menu before scrolling to a section, so the heading lands at the top', () => {
+    const menuOpenAtScroll: (string | null)[] = [];
+    Element.prototype.scrollIntoView = vi.fn(() => {
+      menuOpenAtScroll.push(document.getElementById('site-nav')!.getAttribute('data-open'));
+    });
+    renderAt('/privacy');
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Services' }));
+    expect(menuOpenAtScroll).toEqual(['false']);
+  });
+
+  it('puts the menu links next in tab order after the Menu button', () => {
+    renderAt('/');
+    const tabStops = [...document.querySelectorAll<HTMLElement>('header a[href], header button')];
+    const menuButton = screen.getByRole('button', { name: 'Menu' });
+    const firstLink = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link')[0];
+    expect(tabStops[tabStops.indexOf(menuButton) + 1]).toBe(firstLink);
+  });
+
+  it('closes the menu on Escape wherever focus is, and returns focus to the Menu button', () => {
+    renderAt('/privacy');
+    const button = screen.getByRole('button', { name: 'Menu' });
+    fireEvent.click(button);
+    const main = document.getElementById('main')!;
+    main.focus();
+    fireEvent.keyDown(main, { key: 'Escape' });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
   });
 
   it('opens the Demo Lab from the main navigation', () => {

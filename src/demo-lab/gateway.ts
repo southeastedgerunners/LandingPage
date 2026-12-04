@@ -1,5 +1,5 @@
 import { seedLeads } from './blackbriar';
-import { applyChange, type Lead, type LeadChange, type LeadRequest } from './leads';
+import { applyChange, LEAD_STATUSES, type Lead, type LeadChange, type LeadRequest } from './leads';
 
 export type OwnerChange = Exclude<LeadChange, { type: 'received' }>;
 
@@ -28,6 +28,54 @@ interface SavedState {
 }
 
 export const STORAGE_KEY = 'edgerunners-demo-lab';
+
+type Fields = Record<string, unknown>;
+const isFields = (v: unknown): v is Fields => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isText = (v: unknown): v is string => typeof v === 'string';
+const isTime = (v: unknown) => isText(v) && !Number.isNaN(Date.parse(v));
+const isDay = (v: unknown) => isText(v) && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isStatus = (v: unknown) => (LEAD_STATUSES as readonly unknown[]).includes(v);
+const optional = (v: unknown, is: (v: unknown) => boolean) => v === undefined || is(v);
+
+function isEvent(v: unknown): boolean {
+  if (!isFields(v) || !isText(v.id) || !isTime(v.at)) return false;
+  switch (v.kind) {
+    case 'inquiry':
+      return isText(v.text) && Array.isArray(v.answers) && v.answers.every((a) => isFields(a) && isText(a.question) && isText(a.answer));
+    case 'status':
+      return isStatus(v.from) && isStatus(v.to);
+    case 'quote':
+      return typeof v.amount === 'number';
+    case 'note':
+      return isText(v.text);
+    default:
+      return false;
+  }
+}
+
+const isTask = (v: unknown) => isFields(v) && isText(v.id) && isText(v.title) && isDay(v.due) && optional(v.doneAt, isTime);
+
+function isLead(v: unknown): v is Lead {
+  return (
+    isFields(v) && isText(v.id) && isText(v.name) && isText(v.job) && isStatus(v.status) && isTime(v.receivedAt) &&
+    (v.source === 'website' || v.source === 'phone') && typeof v.textsOk === 'boolean' &&
+    optional(v.phone, isText) && optional(v.email, isText) &&
+    optional(v.quote, (q) => isFields(q) && typeof q.amount === 'number' && isTime(q.at)) &&
+    Array.isArray(v.events) && v.events.every(isEvent) && Array.isArray(v.tasks) && v.tasks.every(isTask)
+  );
+}
+
+/**
+ * Reads what this tab saved. Anything that isn't a whole, current demo (an older shape or a
+ * hand edit) gives null, so the demo starts over instead of crashing the page.
+ */
+function parseSaved(raw: string): SavedState | null {
+  const saved: unknown = JSON.parse(raw);
+  if (!isFields(saved) || saved.version !== 1) return null;
+  if (!Array.isArray(saved.leads) || !saved.leads.every(isLead)) return null;
+  if (!isFields(saved.submissions) || !Object.values(saved.submissions).every(isText)) return null;
+  return saved as unknown as SavedState;
+}
 
 interface Options {
   /** Where this visitor's demo lives. sessionStorage keeps it to one tab; null keeps it in memory. */
@@ -60,8 +108,7 @@ export function createSimulatedGateway({
     if (memory) return memory;
     try {
       const raw = storage?.getItem(STORAGE_KEY);
-      const saved = raw ? (JSON.parse(raw) as SavedState) : null;
-      memory = saved?.version === 1 && Array.isArray(saved.leads) ? saved : fresh();
+      memory = (raw && parseSaved(raw)) || fresh();
     } catch {
       memory = fresh();
     }
@@ -109,6 +156,15 @@ export function createSimulatedGateway({
       return state.leads;
     },
   };
+}
+
+/** Forgets this tab's saved demo, so a demo that failed to load can start over. */
+export function clearSavedDemo() {
+  try {
+    window.sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage blocked: nothing was saved.
+  }
 }
 
 /** The visitor's own demo, kept to this browser tab. */

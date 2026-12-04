@@ -20,7 +20,7 @@
   max-height: 100dvh;
   border: none;
   border-radius: 0;
-  scroll-padding-top: calc(var(--close-inset) + var(--close-size) + 0.5rem);
+  scroll-padding-top: calc(2 * var(--close-inset) + var(--close-size) + 0.5rem);
 }
 
 .modal--slim {
@@ -60,10 +60,13 @@
   padding: 1.5rem 1rem;
 }
 
-.modal__close {
+.modal__bar {
   position: absolute;
   top: var(--close-inset);
   right: var(--close-inset);
+}
+
+.modal__close {
   background: var(--color-wash);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -83,8 +86,15 @@
   color: var(--color-text);
 }
 
-.modal--wide .modal__close {
-  position: fixed;
+/* Phones: the sheet scrolls under a solid bar that holds the close button, so no field shows around the button. */
+.modal--wide .modal__bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  margin: -1.5rem -1rem 0;
+  padding: var(--close-inset);
   background: var(--color-elevated);
 }
 
@@ -107,8 +117,11 @@
     border-radius: var(--radius-card);
   }
 
-  .modal--wide .modal__close {
+  .modal--wide .modal__bar {
     position: absolute;
-    background: var(--color-wash);
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: none;
   }
 }

@@ -14,6 +14,7 @@ function renderAt(path: string) {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('routes', () => {
@@ -66,6 +67,20 @@ describe('routes', () => {
       expect(screen.getByText(text)).toBeTruthy();
     }
     expect(screen.getByRole('img', { name: /placeholder for a photo/i })).toBeTruthy();
+  });
+});
+
+describe('when a page fails to render', () => {
+  it('shows a way forward with the email fallback instead of a blank page', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(Date.prototype, 'getFullYear').mockImplementation(() => {
+      throw new Error('render failure');
+    });
+    renderAt('/');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Something went wrong on this page');
+    expect(screen.getByRole('link', { name: 'southeast.edgerunners@gmail.com' }).getAttribute('href'))
+      .toBe('mailto:southeast.edgerunners@gmail.com');
+    expect(screen.getByRole('link', { name: 'Go to the homepage' }).getAttribute('href')).toBe('/');
   });
 });
 

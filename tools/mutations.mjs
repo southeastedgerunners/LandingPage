@@ -10,6 +10,9 @@ const CONTEXT_TEST = 'src/components/CallRequestContext.test.tsx';
 const HOME_TEST = 'src/pages/HomePage.test.tsx';
 const LAYOUT = 'src/components/Layout.tsx';
 const APP_TEST = 'src/App.test.tsx';
+const GATEWAY = 'src/demo-lab/gateway.ts';
+const GATEWAY_TEST = 'src/demo-lab/gateway.test.ts';
+const DEMO_PAGE_TEST = 'src/pages/DemoLabPage.test.tsx';
 
 export const MUTATIONS = [
   {
@@ -194,6 +197,46 @@ export const MUTATIONS = [
     file: LAYOUT,
     find: "    document.addEventListener('keydown', closeOnEscape);\n",
     replace: '',
+    tests: [APP_TEST],
+  },
+  {
+    id: 'Q3a',
+    rule: 'a saved demo is checked lead by lead before it is trusted',
+    file: GATEWAY,
+    find: '!saved.leads.every(isLead)',
+    replace: 'false',
+    tests: [GATEWAY_TEST, DEMO_PAGE_TEST],
+  },
+  {
+    id: 'Q3b',
+    rule: 'saved times must be readable dates',
+    file: GATEWAY,
+    find: 'const isTime = (v: unknown) => isText(v) && !Number.isNaN(Date.parse(v));',
+    replace: 'const isTime = (v: unknown) => isText(v);',
+    tests: [GATEWAY_TEST],
+  },
+  {
+    id: 'Q3c',
+    rule: "the demo's Start over forgets the saved demo",
+    file: 'src/pages/DemoLabPage.tsx',
+    find: '                  clearSavedDemo();\n',
+    replace: '',
+    tests: [DEMO_PAGE_TEST],
+  },
+  {
+    id: 'Q1a',
+    rule: 'an error boundary catches a render error',
+    file: 'src/components/ErrorBoundary.tsx',
+    find: 'return { failed: true };',
+    replace: 'return { failed: false };',
+    tests: [APP_TEST, DEMO_PAGE_TEST],
+  },
+  {
+    id: 'Q1b',
+    rule: 'a page that fails to render shows the email fallback',
+    file: 'src/App.tsx',
+    find: 'fallback={() => <SiteError />}',
+    replace: 'fallback={() => null}',
     tests: [APP_TEST],
   },
 ];

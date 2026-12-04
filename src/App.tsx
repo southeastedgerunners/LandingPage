@@ -7,20 +7,24 @@ import QuickContactPage from './pages/QuickContactPage';
 import ContactPage from './pages/ContactPage';
 import DemoLabPage from './pages/DemoLabPage';
 import NotFoundPage from './pages/NotFoundPage';
+import ErrorBoundary from './components/ErrorBoundary';
+import SiteError from './components/SiteError';
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Layout />}>
-        <Route index element={<HomePage />} />
-        <Route path="privacy" element={<PrivacyPolicyPage />} />
-        <Route path="terms" element={<TermsPage />} />
-        <Route path="quick-contact" element={<QuickContactPage />} />
-        <Route path="contact" element={<ContactPage />} />
-        <Route path="demo-lab" element={<DemoLabPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+    <ErrorBoundary fallback={() => <SiteError />}>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="privacy" element={<PrivacyPolicyPage />} />
+          <Route path="terms" element={<TermsPage />} />
+          <Route path="quick-contact" element={<QuickContactPage />} />
+          <Route path="contact" element={<ContactPage />} />
+          <Route path="demo-lab" element={<DemoLabPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </ErrorBoundary>
   );
 }
 

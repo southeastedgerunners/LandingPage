@@ -33,6 +33,15 @@ function check(ok, label, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` (${detail})` : ''}`);
 }
 
+/** Runs a group of checks; a group that throws (say, a blank page with nothing to click) counts as a failure. */
+async function group(label, run) {
+  try {
+    await run();
+  } catch (error) {
+    check(false, label, error.message.split('\n')[0]);
+  }
+}
+
 async function startPreview() {
   const server = spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
     cwd: root,
@@ -74,6 +83,7 @@ function scrollSettled(page) {
 
 async function newPage(browser, width, height = 800) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: width <= 430, hasTouch: width <= 430 });
+  context.setDefaultTimeout(5000);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -171,12 +181,38 @@ async function intakeSheetChecks(browser, width) {
   await context.close();
 }
 
+/** A tab whose saved demo is broken, and a browser where the demo itself can't run, both keep the site. */
+async function brokenDemoChecks(browser) {
+  const { page, context, errors } = await newPage(browser, 390);
+  await page.goto(`${origin}/`);
+  await page.evaluate(() => sessionStorage.setItem('edgerunners-demo-lab', '{"version":1,"leads":[null]}'));
+  await page.goto(`${origin}/demo-lab`);
+  await page.getByRole('tab', { name: /Owner/ }).click();
+  const seeded = await page.getByText('Dana Whitt').first().isVisible();
+  const heading = await page.getByRole('heading', { level: 1 }).textContent();
+  check(seeded && heading === 'Try the software before you talk to us.',
+    '390px: a saved demo of {"version":1,"leads":[null]} loads the sample leads, not a blank page');
+  check(errors.length === 0, '390px: no page errors with the broken saved demo', errors.join('; '));
+  await context.close();
+
+  // Over plain http on a LAN address, crypto.randomUUID is missing; the demo can't render there.
+  const broken = await newPage(browser, 390);
+  await broken.page.addInitScript(() => { delete Crypto.prototype.randomUUID; });
+  await broken.page.goto(`${origin}/demo-lab`);
+  const fallback = await broken.page.getByRole('alert').filter({ hasText: 'demo stopped working' }).isVisible();
+  const startOver = await broken.page.getByRole('button', { name: 'Start over' }).isVisible();
+  const header = await broken.page.getByRole('button', { name: 'Menu' }).isVisible();
+  check(fallback && startOver && header, '390px: a demo that fails to render shows Start over and keeps the rest of the site');
+  await broken.context.close();
+}
+
 const server = await startPreview();
 const browser = await chromium.launch({ headless: true, executablePath: headlessShell(), args: ['--disable-gpu'] });
 try {
-  for (const width of PHONE_WIDTHS) await menuChecks(browser, width);
-  for (const width of [320, 390]) await intakeSheetChecks(browser, width);
-  await desktopTabOrder(browser);
+  for (const width of PHONE_WIDTHS) await group(`${width}px: menu checks ran`, () => menuChecks(browser, width));
+  for (const width of [320, 390]) await group(`${width}px: intake sheet checks ran`, () => intakeSheetChecks(browser, width));
+  await group('broken demo checks ran', () => brokenDemoChecks(browser));
+  await group('1280px: tab order check ran', () => desktopTabOrder(browser));
 } finally {
   await browser.close();
   server.kill();

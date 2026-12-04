@@ -4,6 +4,7 @@ const INTAKE = 'src/components/IntakeForm.tsx';
 const CALL = 'src/components/CallRequestForm.tsx';
 const INTAKE_TEST = 'src/components/IntakeForm.test.tsx';
 const CALL_TEST = 'src/components/CallRequestForm.test.tsx';
+const LIMITS_TEST = 'src/fieldLimits.test.tsx';
 
 export const MUTATIONS = [
   {
@@ -90,8 +91,8 @@ export const MUTATIONS = [
     id: 'N07',
     rule: 'intake requires a phone number',
     file: INTAKE,
-    find: "'phone': isCompletePhone(form.phone) ? undefined :",
-    replace: "'phone': true ? undefined :",
+    find: "'phone': phoneError(form.phone),",
+    replace: "'phone': undefined,",
     tests: [INTAKE_TEST],
   },
   {
@@ -101,5 +102,37 @@ export const MUTATIONS = [
     find: "form.contactName.trim() ? undefined : 'Enter your name.'",
     replace: 'undefined',
     tests: [CALL_TEST],
+  },
+  {
+    id: 'F4',
+    rule: 'a ten-digit number with an impossible area code says so',
+    file: 'src/lib/phone.ts',
+    find: "return 'Check the area code. US area codes don’t start with 0 or 1.';",
+    replace: "return 'Enter a 10‑digit phone number.';",
+    tests: ['src/lib/phone.test.ts', CALL_TEST],
+  },
+  {
+    id: 'L1',
+    rule: 'the intake message has a length limit',
+    file: INTAKE,
+    find: '            maxLength={MAX_LENGTH.message}\n',
+    replace: '',
+    tests: [LIMITS_TEST],
+  },
+  {
+    id: 'L2',
+    rule: 'the call form phone has a length limit',
+    file: CALL,
+    find: ' maxLength={MAX_LENGTH.phone}',
+    replace: '',
+    tests: [LIMITS_TEST],
+  },
+  {
+    id: 'L3',
+    rule: 'the Demo Lab owner note has a length limit',
+    file: 'src/demo-lab/OwnerDesk.tsx',
+    find: ' maxLength={MAX_LENGTH.note}',
+    replace: '',
+    tests: [LIMITS_TEST],
   },
 ];

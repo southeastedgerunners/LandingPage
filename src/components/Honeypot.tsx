@@ -1,3 +1,5 @@
+import { MAX_LENGTH } from '../lib/fieldLimits';
+
 interface Props {
   value: string;
   onChange: React.ChangeEventHandler<HTMLInputElement>;
@@ -13,7 +15,7 @@ function Honeypot({ value, onChange }: Props) {
     <div hidden>
       <label>
         Leave this field empty
-        <input name="bot-field" type="text" value={value} onChange={onChange} tabIndex={-1} autoComplete="off" />
+        <input name="bot-field" type="text" value={value} onChange={onChange} tabIndex={-1} autoComplete="off" maxLength={MAX_LENGTH.shortText} />
       </label>
     </div>
   );

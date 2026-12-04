@@ -4,7 +4,8 @@ import FormStatus from './FormStatus';
 import Honeypot from './Honeypot';
 import { FieldError, SubmitError, fieldA11y, focusFirstInvalid } from './FormMessages';
 import { RESPONSE_PROMISE } from '../lib/contact';
-import { formatPhone, isCompletePhone } from '../lib/phone';
+import { formatPhone, phoneError } from '../lib/phone';
+import { MAX_LENGTH } from '../lib/fieldLimits';
 import { statusFor, submitLead, type SubmitStatus } from '../lib/submitLead';
 import './forms.css';
 
@@ -31,7 +32,7 @@ function CallRequestForm({ headingId, headingLevel = 'h2', onDone, doneLabel = '
 
   const errors: Record<string, string | undefined> = {
     'contactName': form.contactName.trim() ? undefined : 'Enter your name.',
-    'phone': isCompletePhone(form.phone) ? undefined : 'Enter a 10‑digit phone number.',
+    'phone': phoneError(form.phone),
   };
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -90,7 +91,7 @@ function CallRequestForm({ headingId, headingLevel = 'h2', onDone, doneLabel = '
           <input
             id={`${uid}-contactName`} name="contactName" type="text"
             value={form.contactName} onChange={handleChange}
-            required autoComplete="name" placeholder="e.g. John Smith"
+            required autoComplete="name" placeholder="e.g. John Smith" maxLength={MAX_LENGTH.name}
             readOnly={busy}
             {...fieldA11y(`${uid}-contactName`, errors['contactName'], attempted)}
           />
@@ -102,7 +103,7 @@ function CallRequestForm({ headingId, headingLevel = 'h2', onDone, doneLabel = '
           <input
             id={`${uid}-phone`} name="phone" type="tel" inputMode="tel"
             value={form.phone} onChange={handleChange}
-            required autoComplete="tel" placeholder="e.g. (606) 555-1234"
+            required autoComplete="tel" placeholder="e.g. (606) 555-1234" maxLength={MAX_LENGTH.phone}
             readOnly={busy}
             {...fieldA11y(`${uid}-phone`, errors['phone'], attempted)}
           />

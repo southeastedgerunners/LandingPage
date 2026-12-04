@@ -175,4 +175,12 @@ describe('CallRequestForm', () => {
     expect(body.get('formType')).toBe('quick');
     expect(body.get('source')).toBe('Website Call Request');
   });
+
+  it('points at the area code when ten digits are typed but the area code is impossible', () => {
+    render(<CallRequestForm headingId="h" onDone={() => {}} />);
+    fireEvent.change(screen.getByLabelText('Your Name'), { target: { value: 'Dana' } });
+    fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '0125551234' } });
+    fireEvent.click(submitButton());
+    expect(screen.getByText('Check the area code. US area codes don’t start with 0 or 1.')).toBeTruthy();
+  });
 });

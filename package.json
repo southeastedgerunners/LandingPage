@@ -3,12 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "type": "module",
-  "main": "dist/index.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "start": "vite preview --port $PORT",
     "test": "vitest run",
     "smoke": "npm run build && node tools/smoke.mjs"
   },

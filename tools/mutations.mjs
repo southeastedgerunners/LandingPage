@@ -344,4 +344,12 @@ export const MUTATIONS = [
     replace: "    onSent?.();\n    if (result === 'sent') {\n",
     tests: [HOME_TEST],
   },
+  {
+    id: 'Q7',
+    rule: 'an owner change is stamped with the time of the click',
+    file: 'src/demo-lab/OwnerDesk.tsx',
+    find: 'const at = () => new Date().toISOString();',
+    replace: 'const at = () => now.toISOString();',
+    tests: ['src/demo-lab/InquiryDemo.test.tsx'],
+  },
 ];

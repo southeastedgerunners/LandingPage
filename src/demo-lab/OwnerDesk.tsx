@@ -37,7 +37,8 @@ const OwnerDesk = forwardRef<HTMLHeadingElement, Props>(function OwnerDesk(
   const lead = leads.find((l) => l.id === selectedId) ?? leads[0];
   const waiting = leads.filter((l) => l.status === 'new').length;
   const open = leads.filter((l) => l.status !== 'won' && l.status !== 'lost').length;
-  const at = () => now.toISOString();
+  // `now` refreshes every 30 s for the "2 min ago" labels; a change is stamped when it happens.
+  const at = () => new Date().toISOString();
   const id = () => crypto.randomUUID();
 
   function setStatus(status: LeadStatus) {

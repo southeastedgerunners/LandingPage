@@ -24,7 +24,10 @@ async function sendSample() {
   await screen.findByRole('heading', { name: /Thanks, Jamie/ });
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('website inquiry demo', () => {
   it('turns a sent request into a new lead the owner can open', async () => {
@@ -59,6 +62,30 @@ describe('website inquiry demo', () => {
     expect(within(owner).getByText(/Texted Jamie/)).toBeTruthy();
     expect((within(owner).getByRole('checkbox', { name: /reminder text/ }) as HTMLInputElement).checked).toBe(false);
     expect(within(owner).getAllByRole('listitem')[0].textContent).toContain('Booked');
+  });
+
+  it('stamps the owner’s changes with the time of the click, not the last screen refresh', async () => {
+    const arrived = new Date(2027, 2, 10, 11, 0, 0);
+    const clicked = new Date(2027, 2, 10, 11, 0, 20);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(arrived);
+    const gateway = createSimulatedGateway({ storage: null });
+    await setup(gateway);
+    await sendSample();
+    await user.click(screen.getByRole('button', { name: 'See the owner’s view' }));
+    const owner = screen.getByRole('tabpanel', { name: /Owner’s view/ });
+
+    vi.setSystemTime(clicked);
+    await user.click(within(owner).getByRole('radio', { name: 'Booked' }));
+    await user.click(within(owner).getByRole('button', { name: 'Use a sample note' }));
+    await user.click(within(owner).getByRole('button', { name: 'Save note' }));
+
+    const jamie = (await gateway.list()).find((lead) => lead.name === 'Jamie Collins')!;
+    expect(jamie.events.map((event) => [event.kind, event.at])).toEqual([
+      ['inquiry', arrived.toISOString()],
+      ['status', clicked.toISOString()],
+      ['note', clicked.toISOString()],
+    ]);
   });
 
   it('tells screen reader users what each owner change did', async () => {

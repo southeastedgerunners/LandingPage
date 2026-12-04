@@ -4,7 +4,8 @@
 //
 // caught   the named tests ran and at least one assertion failed
 // survived every named test passed, so nothing guards that rule
-// invalid  the mutation didn't apply, or the tests couldn't run (a crash is not a catch)
+// invalid  the mutation didn't apply, the tests couldn't run, or they failed only by crashing
+//          or timing out (a crash is not a catch)
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,6 +38,9 @@ function runTests(tests) {
   return { exit: run.status, results: JSON.parse(readFileSync(report, 'utf8')) };
 }
 
+// A Testing Library query that can't find the element the test expects is a failed expectation too.
+const ASSERTION_FAILURE = /^(AssertionError|TestingLibraryElementError)\b/;
+
 function classify({ exit, results }) {
   if (!results) return { verdict: 'invalid', why: 'no test report' };
   const loadErrors = results.testResults.filter((file) => file.assertionResults.length === 0);
@@ -45,9 +49,16 @@ function classify({ exit, results }) {
   const failed = results.testResults.flatMap((file) => file.assertionResults.filter((t) => t.status === 'failed'));
   if (exit === 0 && failed.length === 0) return { verdict: 'survived', why: `${results.numPassedTests} passed` };
   if (failed.length === 0) return { verdict: 'invalid', why: `exit ${exit} with no failed assertion` };
-  const first = failed[0];
-  const message = (first.failureMessages[0] ?? '').split('\n')[0].slice(0, 140);
-  return { verdict: 'caught', why: `${failed.length} failed; first: "${first.title}": ${message}` };
+  // Only a failed expectation is a catch. A timeout or a thrown TypeError means the test broke, not that it noticed.
+  const firstLine = (test) => (test.failureMessages[0] ?? '').split('\n')[0];
+  const asserted = failed.filter((test) => ASSERTION_FAILURE.test(firstLine(test)));
+  if (asserted.length === 0) return { verdict: 'invalid', why: `${failed.length} failed, none by an assertion; first: ${firstLine(failed[0]).slice(0, 140)}` };
+  const first = asserted[0];
+  const crashed = failed.length - asserted.length;
+  return {
+    verdict: 'caught',
+    why: `${asserted.length} failed by assertion${crashed ? `, ${crashed} otherwise` : ''}; first: "${first.title}": ${firstLine(first).slice(0, 140)}`,
+  };
 }
 
 const tally = { caught: 0, survived: 0, invalid: 0 };

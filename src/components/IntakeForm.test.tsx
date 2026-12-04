@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import IntakeForm from './IntakeForm';
 
 function fill(label: string, value: string) {
@@ -21,6 +21,11 @@ function fillRequired() {
 
 function submit() {
   fireEvent.click(screen.getByRole('button', { name: 'Send intake form' }));
+}
+
+/** Lets the stubbed fetch settle and the form re-render, so a missing message fails an assertion, not a wait. */
+function settle() {
+  return act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 }
 
 afterEach(() => {
@@ -111,10 +116,12 @@ describe('IntakeForm', () => {
     render(<IntakeForm headingId="h" onDone={() => {}} />);
     fillRequired();
     submit();
-    const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toMatch(/couldn’t send that/);
-    expect(alert.querySelector('a')?.getAttribute('href')).toBe('mailto:southeast.edgerunners@gmail.com');
+    await settle();
     expect(screen.queryByRole('heading', { name: /we've got it/i })).toBeNull();
+    const alert = screen.queryByRole('alert');
+    expect(alert, 'error alert').not.toBeNull();
+    expect(alert!.textContent).toMatch(/couldn’t send that/);
+    expect(alert!.querySelector('a')?.getAttribute('href')).toBe('mailto:southeast.edgerunners@gmail.com');
     expect(screen.getByLabelText<HTMLInputElement>('Business Name').value).toBe('Acme Roofing');
   });
 
@@ -123,8 +130,9 @@ describe('IntakeForm', () => {
     render(<IntakeForm headingId="h" onDone={() => {}} />);
     fillRequired();
     submit();
-    expect((await screen.findByRole('alert')).textContent).toMatch(/couldn’t send that/);
+    await settle();
     expect(screen.queryByRole('heading', { name: /we've got it/i })).toBeNull();
+    expect(screen.queryByRole('alert')?.textContent ?? 'no alert', 'error alert').toContain('couldn’t send that');
   });
 
   it('sends one request however many times the button is pressed while sending', async () => {

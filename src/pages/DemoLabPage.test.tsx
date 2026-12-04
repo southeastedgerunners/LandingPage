@@ -36,7 +36,8 @@ describe('Demo Lab page', () => {
       throw new Error('crypto.randomUUID is unavailable');
     });
     sessionStorage.setItem(STORAGE_KEY, '{"version":1,"leads":[],"submissions":{}}');
-    await renderPage();
+    const escaped = await renderPage().then(() => undefined, (error: unknown) => error);
+    expect(escaped, 'the error escapes and blanks the site').toBeUndefined();
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Try the software before you talk to us.');
     expect(screen.getByRole('alert').textContent).toMatch(/demo stopped working/);

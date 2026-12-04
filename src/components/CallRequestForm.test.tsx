@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import CallRequestForm from './CallRequestForm';
 
 function fillTextFields() {
@@ -14,6 +14,11 @@ function fillValidForm() {
 
 function submitButton() {
   return screen.getByRole('button', { name: /request a call/i });
+}
+
+/** Lets the stubbed fetch settle and the form re-render, so a missing message fails an assertion, not a wait. */
+function settle() {
+  return act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 }
 
 afterEach(() => {
@@ -146,8 +151,9 @@ describe('CallRequestForm', () => {
     render(<CallRequestForm headingId="h" onDone={() => {}} />);
     fillValidForm();
     fireEvent.click(submitButton());
-    expect((await screen.findByRole('alert')).textContent).toMatch(/couldn’t send that/);
+    await settle();
     expect(screen.queryByRole('heading', { name: /call you soon/i })).toBeNull();
+    expect(screen.queryByRole('alert')?.textContent ?? 'no alert', 'error alert').toContain('couldn’t send that');
   });
 
   it('sends one request however many times the button is pressed while sending', async () => {

@@ -76,7 +76,7 @@ describe('when a page fails to render', () => {
     vi.spyOn(Date.prototype, 'getFullYear').mockImplementation(() => {
       throw new Error('render failure');
     });
-    renderAt('/');
+    expect(() => renderAt('/'), 'the error escapes and blanks the site').not.toThrow();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Something went wrong on this page');
     expect(screen.getByRole('link', { name: 'southeast.edgerunners@gmail.com' }).getAttribute('href'))
       .toBe('mailto:southeast.edgerunners@gmail.com');

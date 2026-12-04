@@ -73,6 +73,14 @@ export const MUTATIONS = [
     tests: [INTAKE_TEST],
   },
   {
+    id: 'M11b',
+    rule: 'only a 2xx answer counts as a sent lead',
+    file: 'src/lib/submitLead.ts',
+    find: "return res.ok ? 'sent' : 'failed';",
+    replace: "return 'sent';",
+    tests: ['src/lib/submitLead.test.ts', INTAKE_TEST, CALL_TEST],
+  },
+  {
     id: 'M12',
     rule: 'the call form ignores a second press while sending',
     file: CALL,

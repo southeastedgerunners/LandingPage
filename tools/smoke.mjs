@@ -222,6 +222,48 @@ async function brokenDemoChecks(browser) {
   await broken.context.close();
 }
 
+/** Elements inside the Demo Lab whose box runs past the demo's right edge or the screen's. */
+function overflowingDemo(page) {
+  return page.evaluate(() => {
+    const lab = document.querySelector('.lab');
+    const edge = Math.min(lab.getBoundingClientRect().right, document.documentElement.clientWidth) + 1;
+    const wide = [...lab.querySelectorAll('*')].filter((el) => el.getBoundingClientRect().right > edge);
+    return {
+      pageScrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      wide: wide.map((el) => `${el.tagName.toLowerCase()}.${el.className} ${Math.round(el.getBoundingClientRect().right - edge)}px`),
+    };
+  });
+}
+
+/** One unbroken word in every field the demo shows back, at the longest length each field accepts. */
+async function longWordChecks(browser) {
+  const { page, context, errors } = await newPage(browser, 390);
+  await page.goto(`${origin}/demo-lab`);
+  const form = page.getByRole('form', { name: /Blackbriar quote request/ });
+  await form.getByLabel('Name', { exact: true }).fill('W'.repeat(120));
+  await form.getByLabel('Mobile number').fill('6065550142');
+  await form.getByLabel(/^Email/).fill(`${'e'.repeat(120)}@example.com`);
+  await form.getByLabel('Vehicle').fill('V'.repeat(120));
+  await form.locator('.bb__choice').first().click();
+  await form.getByLabel(/^Anything we should know/).fill('M'.repeat(2000));
+  await form.getByRole('button', { name: 'Request a quote' }).click();
+  await settle(page, () => document.body.textContent.includes('We have your request'));
+  const thanks = await overflowingDemo(page);
+  check(!thanks.pageScrolls && thanks.wide.length === 0, '390px: long unbroken words stay inside the Demo Lab on the thank-you screen',
+    thanks.wide.slice(0, 3).join(', ') || (thanks.pageScrolls ? 'page scrolls sideways' : ''));
+
+  // Dispatched clicks: on a page that overflows, Playwright's click waits out its timeout and the desk check never runs.
+  await page.getByRole('button', { name: 'See the owner’s view' }).dispatchEvent('click');
+  await page.getByLabel('Add a note').fill('N'.repeat(1000));
+  await page.getByRole('button', { name: 'Save note' }).dispatchEvent('click');
+  await settle(page, () => document.body.textContent.includes('N'.repeat(1000)));
+  const desk = await overflowingDemo(page);
+  check(!desk.pageScrolls && desk.wide.length === 0, '390px: long unbroken words stay inside the owner desk',
+    desk.wide.slice(0, 3).join(', ') || (desk.pageScrolls ? 'page scrolls sideways' : ''));
+  check(errors.length === 0, '390px: no page errors with long words in the Demo Lab', errors.join('; '));
+  await context.close();
+}
+
 /** The four samples that used to hard-code dates, opened on a fixed later day: they run and show that day's dates. */
 async function sampleDateChecks(browser) {
   const expected = {
@@ -246,6 +288,7 @@ try {
   for (const width of PHONE_WIDTHS) await group(`${width}px: menu checks ran`, () => menuChecks(browser, width));
   for (const width of [320, 390]) await group(`${width}px: intake sheet checks ran`, () => intakeSheetChecks(browser, width));
   await group('broken demo checks ran', () => brokenDemoChecks(browser));
+  await group('390px: Demo Lab long-word checks ran', () => longWordChecks(browser));
   await group('sample date checks ran', () => sampleDateChecks(browser));
   await group('1280px: tab order check ran', () => desktopTabOrder(browser));
 } finally {

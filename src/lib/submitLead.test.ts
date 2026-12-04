@@ -49,8 +49,16 @@ describe('submitLead', () => {
         }),
       ),
     );
-    const result = submitLead('intake', { a: 'b' });
-    await vi.advanceTimersByTimeAsync(15000);
-    expect(await result).toBe('failed');
+    let result: string = 'still waiting';
+    void submitLead('intake', { a: 'b' }).then((r) => { result = r; });
+    await vi.advanceTimersByTimeAsync(14999);
+    expect(result).toBe('still waiting');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(result).toBe('failed');
+  });
+
+  it('reports failure when the answer came from a redirect, since the post did not reach the form', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, redirected: true }));
+    expect(await submitLead('intake', { a: 'b' })).toBe('failed');
   });
 });

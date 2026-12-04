@@ -8,6 +8,8 @@ const LIMITS_TEST = 'src/fieldLimits.test.tsx';
 const DIALOG = 'src/components/useLeadDialog.ts';
 const CONTEXT_TEST = 'src/components/CallRequestContext.test.tsx';
 const HOME_TEST = 'src/pages/HomePage.test.tsx';
+const LAYOUT = 'src/components/Layout.tsx';
+const APP_TEST = 'src/App.test.tsx';
 
 export const MUTATIONS = [
   {
@@ -169,5 +171,29 @@ export const MUTATIONS = [
     find: '      onSent?.();\n',
     replace: '',
     tests: [CONTEXT_TEST],
+  },
+  {
+    id: 'F1',
+    rule: 'a menu link closes the menu before the section scroll',
+    file: LAYOUT,
+    find: '            onClick={() => menu.setOpen(false)}\n',
+    replace: '',
+    tests: [APP_TEST],
+  },
+  {
+    id: 'F2a',
+    rule: 'the menu links follow the Menu button in tab order',
+    file: LAYOUT,
+    find: "          {/* Before the nav, so Tab goes from the button into the links it opened. Hidden from 901px. */}\n          <button\n            id=\"site-menu-button\"\n            type=\"button\"\n            className=\"site-menu-button\"\n            aria-expanded={menu.open}\n            aria-controls=\"site-nav\"\n            onClick={() => menu.setOpen(!menu.open)}\n          >\n            {menu.open ? 'Close' : 'Menu'}\n          </button>\n          {/* Closing on the click, not after navigation, so the section scroll measures the page without the open menu. */}\n          <nav\n            id=\"site-nav\"\n            className=\"site-nav\"\n            aria-label=\"Main\"\n            data-open={menu.open}\n            onClick={() => menu.setOpen(false)}\n          >\n            <SectionLinks className=\"site-nav__link\" />\n            <Link to=\"/demo-lab\" className=\"site-nav__link\">Demo Lab</Link>\n          </nav>\n",
+    replace: "          {/* Closing on the click, not after navigation, so the section scroll measures the page without the open menu. */}\n          <nav\n            id=\"site-nav\"\n            className=\"site-nav\"\n            aria-label=\"Main\"\n            data-open={menu.open}\n            onClick={() => menu.setOpen(false)}\n          >\n            <SectionLinks className=\"site-nav__link\" />\n            <Link to=\"/demo-lab\" className=\"site-nav__link\">Demo Lab</Link>\n          </nav>\n          {/* Before the nav, so Tab goes from the button into the links it opened. Hidden from 901px. */}\n          <button\n            id=\"site-menu-button\"\n            type=\"button\"\n            className=\"site-menu-button\"\n            aria-expanded={menu.open}\n            aria-controls=\"site-nav\"\n            onClick={() => menu.setOpen(!menu.open)}\n          >\n            {menu.open ? 'Close' : 'Menu'}\n          </button>\n",
+    tests: [APP_TEST],
+  },
+  {
+    id: 'F2b',
+    rule: 'Escape closes the menu from anywhere on the page',
+    file: LAYOUT,
+    find: "    document.addEventListener('keydown', closeOnEscape);\n",
+    replace: '',
+    tests: [APP_TEST],
   },
 ];

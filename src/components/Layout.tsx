@@ -32,6 +32,17 @@ function useSiteMenu() {
   const [open, setOpen] = useState(false);
   const { key } = useLocation();
   useEffect(() => setOpen(false), [key]);
+  useEffect(() => {
+    if (!open) return;
+    function closeOnEscape(e: KeyboardEvent) {
+      // An open dialog owns Escape.
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      setOpen(false);
+      document.getElementById('site-menu-button')?.focus();
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [open]);
   return { open, setOpen };
 }
 
@@ -42,30 +53,14 @@ function Layout() {
       <div className="app-shell">
         <a className="skip-link" href="#main">Skip to content</a>
 
-        <header
-          className="site-header"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' && menu.open) {
-              menu.setOpen(false);
-              document.getElementById('site-menu-button')?.focus();
-            }
-          }}
-        >
+        <header className="site-header">
           <Link to="/" className="brand">
             <img src={logoMark} alt="" className="brand__mark" width="40" height="40" />
             <span className="brand__name">
               SouthEast <span className="brand__line">EdgeRunners</span>
             </span>
           </Link>
-          <nav
-            id="site-nav"
-            className="site-nav"
-            aria-label="Main"
-            data-open={menu.open}
-          >
-            <SectionLinks className="site-nav__link" />
-            <Link to="/demo-lab" className="site-nav__link">Demo Lab</Link>
-          </nav>
+          {/* Before the nav, so Tab goes from the button into the links it opened. Hidden from 901px. */}
           <button
             id="site-menu-button"
             type="button"
@@ -76,6 +71,17 @@ function Layout() {
           >
             {menu.open ? 'Close' : 'Menu'}
           </button>
+          {/* Closing on the click, not after navigation, so the section scroll measures the page without the open menu. */}
+          <nav
+            id="site-nav"
+            className="site-nav"
+            aria-label="Main"
+            data-open={menu.open}
+            onClick={() => menu.setOpen(false)}
+          >
+            <SectionLinks className="site-nav__link" />
+            <Link to="/demo-lab" className="site-nav__link">Demo Lab</Link>
+          </nav>
           <HeaderCallButton />
         </header>
 

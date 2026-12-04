@@ -120,6 +120,36 @@ describe('site navigation', () => {
     expect(screen.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('closes the menu before scrolling to a section, so the heading lands at the top', () => {
+    const menuOpenAtScroll: (string | null)[] = [];
+    Element.prototype.scrollIntoView = vi.fn(() => {
+      menuOpenAtScroll.push(document.getElementById('site-nav')!.getAttribute('data-open'));
+    });
+    renderAt('/privacy');
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Services' }));
+    expect(menuOpenAtScroll).toEqual(['false']);
+  });
+
+  it('puts the menu links next in tab order after the Menu button', () => {
+    renderAt('/');
+    const tabStops = [...document.querySelectorAll<HTMLElement>('header a[href], header button')];
+    const menuButton = screen.getByRole('button', { name: 'Menu' });
+    const firstLink = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link')[0];
+    expect(tabStops[tabStops.indexOf(menuButton) + 1]).toBe(firstLink);
+  });
+
+  it('closes the menu on Escape wherever focus is, and returns focus to the Menu button', () => {
+    renderAt('/privacy');
+    const button = screen.getByRole('button', { name: 'Menu' });
+    fireEvent.click(button);
+    const main = document.getElementById('main')!;
+    main.focus();
+    fireEvent.keyDown(main, { key: 'Escape' });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
+  });
+
   it('opens the Demo Lab from the main navigation', () => {
     renderAt('/');
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Demo Lab' }));

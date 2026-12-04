@@ -21,7 +21,7 @@ The "From" column refers to the numbered items in the housekeeping request of 20
 
 ## Legal wording
 
-The surrounding wording is unchanged; the owner is updating it.
+The owner decides the final legal wording. Draft wording from 2026-12-04 is in place for the owner's review, marked `TODO(legal)`: the Terms page's "SMS Consent and Purpose" and "Agreement to Terms" sections. The release checklist (`docs/release-checklist.md`) holds the release until the owner approves it.
 
 | What | File | What goes there | From |
 |---|---|---|---|

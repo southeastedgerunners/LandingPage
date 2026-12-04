@@ -14,6 +14,8 @@ const GATEWAY = 'src/demo-lab/gateway.ts';
 const GATEWAY_TEST = 'src/demo-lab/gateway.test.ts';
 const DEMO_PAGE_TEST = 'src/pages/DemoLabPage.test.tsx';
 const SAMPLES_TEST = 'src/sampleDates.test.mjs';
+const TERMS = 'src/pages/TermsPage.tsx';
+const TERMS_TEST = 'src/pages/TermsPage.test.tsx';
 
 export const MUTATIONS = [
   {
@@ -391,5 +393,53 @@ export const MUTATIONS = [
     find: 'start > nowMinutes && start + longest <= minutes(closes(day))',
     replace: 'start > nowMinutes',
     tests: [SAMPLES_TEST],
+  },
+  {
+    id: 'T1',
+    rule: 'the Terms say a form sent without the box is not consent to texts',
+    file: TERMS,
+    find: 'Sending a form without ticking the box is not consent to texts',
+    replace: 'Sending a form is consent to texts',
+    tests: [TERMS_TEST],
+  },
+  {
+    id: 'T2',
+    rule: 'the Terms promise no texts after a missed call',
+    file: TERMS,
+    find: '            <li>Appointment scheduling and reminders</li>\n',
+    replace: '            <li>Appointment scheduling and reminders</li>\n            <li>One-time missed call responses requesting opt-in</li>\n',
+    tests: [TERMS_TEST],
+  },
+  {
+    id: 'T3',
+    rule: 'the Terms agreement covers only people who tick the box',
+    file: TERMS,
+    find: 'does not\n            sign you up for texts',
+    replace: 'signs you\n            up for texts',
+    tests: [TERMS_TEST],
+  },
+  {
+    id: 'T4',
+    rule: 'the consent box is named as the Terms quote it',
+    file: 'src/components/SmsConsent.tsx',
+    find: 'Text messages <span className="field__optional">(optional)</span>',
+    replace: 'Texts <span className="field__optional">(optional)</span>',
+    tests: [TERMS_TEST],
+  },
+  {
+    id: 'T5',
+    rule: 'the call form starts with the consent box unticked, as the Terms say',
+    file: CALL,
+    find: 'const [smsConsent, setSmsConsent] = useState(false);',
+    replace: 'const [smsConsent, setSmsConsent] = useState(true);',
+    tests: [TERMS_TEST],
+  },
+  {
+    id: 'T6',
+    rule: 'the intake form starts with the consent box unticked, as the Terms say',
+    file: INTAKE,
+    find: 'const [smsConsent, setSmsConsent] = useState(false);',
+    replace: 'const [smsConsent, setSmsConsent] = useState(true);',
+    tests: [TERMS_TEST],
   },
 ];

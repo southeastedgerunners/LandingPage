@@ -132,10 +132,50 @@ async function desktopTabOrder(browser) {
   await context.close();
 }
 
+/**
+ * Scrolls the intake sheet through its whole height. At each step, a field that reaches the close
+ * button's row must be hidden there (by the bar), not showing beside or under the button.
+ */
+async function intakeSheetChecks(browser, width) {
+  const { page, context, errors } = await newPage(browser, width);
+  await page.goto(`${origin}/`);
+  await page.getByRole('button', { name: /intake form/i }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Free Business Intake' });
+  await dialog.waitFor();
+  const exposed = await dialog.evaluate(async (sheet) => {
+    const close = sheet.querySelector('.modal__close');
+    const fields = [...sheet.querySelectorAll('input:not([type="hidden"]), textarea, .consent label')].filter(
+      (field) => field.getClientRects().length > 0,
+    );
+    const found = [];
+    for (let top = 0; top <= sheet.scrollHeight; top += 24) {
+      sheet.scrollTop = top;
+      await new Promise((r) => requestAnimationFrame(r));
+      const button = close.getBoundingClientRect();
+      for (const field of fields) {
+        const box = field.getBoundingClientRect();
+        const bandTop = Math.max(box.top, button.top);
+        const bandBottom = Math.min(box.bottom, button.bottom);
+        if (bandBottom - bandTop < 2) continue;
+        const y = (bandTop + bandBottom) / 2;
+        for (const x of [box.left + 4, Math.min(box.right, button.left) - 4]) {
+          const hit = document.elementFromPoint(x, y);
+          if (hit && (hit === field || field.contains(hit))) found.push(`${field.name || field.tagName} at scroll ${sheet.scrollTop}`);
+        }
+      }
+    }
+    return [...new Set(found)];
+  });
+  check(exposed.length === 0, `${width}px: no intake field shows beside the pinned close button while scrolling`, exposed.slice(0, 3).join(', '));
+  check(errors.length === 0, `${width}px: no page errors in the intake sheet`, errors.join('; '));
+  await context.close();
+}
+
 const server = await startPreview();
 const browser = await chromium.launch({ headless: true, executablePath: headlessShell(), args: ['--disable-gpu'] });
 try {
   for (const width of PHONE_WIDTHS) await menuChecks(browser, width);
+  for (const width of [320, 390]) await intakeSheetChecks(browser, width);
   await desktopTabOrder(browser);
 } finally {
   await browser.close();

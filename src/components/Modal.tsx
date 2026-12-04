@@ -50,11 +50,13 @@ function Modal({ isOpen, onClose, labelledBy, size = 'wide', children }: Props) 
       onClick={handleClick}
     >
       <div className="modal__body">
-        <button type="button" className="modal__close" onClick={onClose} aria-label="Close">
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" />
-          </svg>
-        </button>
+        <div className="modal__bar">
+          <button type="button" className="modal__close" onClick={onClose} aria-label="Close">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" />
+            </svg>
+          </button>
+        </div>
         {children}
       </div>
     </dialog>

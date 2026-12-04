@@ -65,11 +65,9 @@ describe('hero headline', () => {
 });
 
 describe('intake dialog', () => {
-  it('shows a fresh form on reopening after a success closed with Escape', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
-    renderExample();
-    const openIntake = () => fireEvent.click(screen.getAllByRole('button', { name: /intake form/i })[0]);
-    openIntake();
+  const openIntake = () => fireEvent.click(screen.getAllByRole('button', { name: /intake form/i })[0]);
+
+  function fillAndSend() {
     for (const [label, value] of [
       ['Your Name', 'Dana'],
       ['Business Name', 'Acme Roofing'],
@@ -80,6 +78,25 @@ describe('intake dialog', () => {
       fireEvent.change(screen.getByLabelText(label), { target: { value } });
     }
     fireEvent.click(screen.getByRole('button', { name: 'Send intake form' }));
+  }
+
+  it('keeps the input when a failed send is closed with Escape and reopened', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })));
+    renderExample();
+    openIntake();
+    fillAndSend();
+    await screen.findByRole('alert');
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+    openIntake();
+    expect(screen.getByLabelText<HTMLInputElement>('Business Name').value).toBe('Acme Roofing');
+    expect(screen.getByLabelText<HTMLInputElement>('How can we help?').value).toBe('Missed-call text back');
+  });
+
+  it('shows a fresh form on reopening after a success closed with Escape', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+    renderExample();
+    openIntake();
+    fillAndSend();
     await screen.findByRole('heading', { name: /we've got it/i });
     fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
     openIntake();

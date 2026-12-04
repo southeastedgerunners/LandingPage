@@ -49,12 +49,15 @@
     label.lastChild.textContent = ` ${name.toUpperCase()}`;
   }
 
-  // A time is open when the chosen service ends by closing time on the chosen day.
+  // A time is open when it hasn't started yet and the chosen service ends by closing time on the chosen day.
   function updateTimes() {
     const day = checked('day');
     const length = Number(checked('service').dataset.minutes);
     const times = [...form.querySelectorAll('input[name="time"]')];
-    times.forEach((t) => { t.disabled = minutes(t.dataset.starts) + length > minutes(day.dataset.closes); });
+    times.forEach((t) => {
+      const starts = minutes(t.dataset.starts);
+      t.disabled = starts + length > minutes(day.dataset.closes) || starts <= Number(day.dataset.now ?? -1);
+    });
     const current = checked('time');
     if (current && current.disabled) {
       const open = times.filter((t) => !t.disabled);
@@ -62,22 +65,30 @@
     }
   }
 
-  // The day radios become the next five open days (Tuesday to Saturday), from today. Saturdays close early.
+  // The day radios become the next five open days (Tuesday to Saturday). Saturdays close early.
+  // Today counts while a time is still ahead that even the longest service can finish by closing.
   function datePicker() {
     const longDay = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
     const shortDay = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
     const monthName = new Intl.DateTimeFormat('en-US', { month: 'long' });
     const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const isToday = (day) => day.toDateString() === now.toDateString();
+    const closes = (day) => (day.getDay() === 6 ? '15:00' : '18:00');
+    const starts = [...form.querySelectorAll('input[name="time"]')].map((t) => minutes(t.dataset.starts));
+    const longest = Math.max(...[...form.querySelectorAll('input[name="service"]')].map((s) => Number(s.dataset.minutes)));
+    const bookable = (day) => !isToday(day) || starts.some((start) => start > nowMinutes && start + longest <= minutes(closes(day)));
     const days = [];
     for (const day = new Date(now.getFullYear(), now.getMonth(), now.getDate()); days.length < 5; day.setDate(day.getDate() + 1)) {
-      if (day.getDay() >= 2) days.push(new Date(day));
+      if (day.getDay() >= 2 && bookable(day)) days.push(new Date(day));
     }
     form.querySelectorAll('input[name="day"]').forEach((input, i) => {
       const day = days[i];
       input.value = String(day.getDate());
       input.dataset.day = longDay.format(day);
       input.dataset.month = monthName.format(day);
-      input.dataset.closes = day.getDay() === 6 ? '15:00' : '18:00';
+      input.dataset.closes = closes(day);
+      if (isToday(day)) input.dataset.now = String(nowMinutes);
       input.nextElementSibling.querySelector('.day-name').textContent = shortDay.format(day);
       input.nextElementSibling.querySelector('.day-num').textContent = input.value;
     });

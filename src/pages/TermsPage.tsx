@@ -9,21 +9,26 @@ function TermsPage() {
     <article className="legal">
       <header className="legal__header">
         <h1>Terms and Conditions</h1>
-        <p className="legal__updated">Last updated: April 2026</p>
+        <p className="legal__updated">Last updated: December 2026</p>
       </header>
 
+      {/* TODO(legal): the SMS consent and agreement sections are a draft from 2026-12-04 for owner
+          and counsel review before release (docs/release-checklist.md). TermsPage.test.tsx pins them. */}
       <div className="legal__body">
         <section className="legal__section">
           <h2>SMS Consent and Purpose</h2>
           <p>
-            By providing your phone number and submitting a form on our website, you consent to
-            receive SMS (text) messages from SouthEast EdgeRunners. These messages may include:
+            Text messages from SouthEast EdgeRunners are optional. We send SMS (text) messages only
+            to people who tick the "Text messages (optional)" box on our Request a Call form or our
+            Free Business Intake form. The box starts unticked, and either form can be sent without
+            it. Sending a form without ticking the box is not consent to texts, and we will reply by
+            phone call or email instead.
           </p>
+          <p>If you tick the box, our messages are about your inquiry and may include:</p>
           <ul>
             <li>Responses to your inquiries</li>
             <li>Service updates and follow-ups</li>
             <li>Appointment scheduling and reminders</li>
-            <li>One-time missed call responses requesting opt-in</li>
           </ul>
         </section>
 
@@ -100,9 +105,9 @@ function TermsPage() {
         <section className="legal__section">
           <h2>Agreement to Terms</h2>
           <p>
-            By submitting your information through our website forms and checking the SMS consent
-            box, you acknowledge that you have read and agree to these Terms and Conditions. Your
-            continued use of our services constitutes your acceptance of these terms.
+            Ticking the SMS consent box on one of our forms means you have read and agree to these
+            Terms and Conditions for text messages. Sending a form without ticking the box does not
+            sign you up for texts.
           </p>
         </section>
       </div>

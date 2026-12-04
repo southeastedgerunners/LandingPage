@@ -1,7 +1,6 @@
 import './LegalPage.css';
 import { usePageTitle } from '../lib/usePageTitle';
 import EmailLink from '../components/EmailLink';
-import Placeholder from '../components/Placeholder';
 
 function PrivacyPolicyPage() {
   usePageTitle('Privacy Policy', 'How SouthEast EdgeRunners collects, uses and protects your information, including SMS messages.');
@@ -9,16 +8,37 @@ function PrivacyPolicyPage() {
     <article className="legal">
       <header className="legal__header">
         <h1>Privacy Policy</h1>
-        <p className="legal__updated">Last updated: April 2026</p>
+        <p className="legal__updated">Last updated: December 2026</p>
       </header>
 
+      {/* TODO(legal): this page is a draft from 2026-12-04 for owner and counsel review before release
+          (docs/release-checklist.md). PrivacyPolicyPage.test.tsx checks it against the forms. */}
       <div className="legal__body">
         <section className="legal__section">
           <h2>Information We Collect</h2>
           <p>
-            When you contact us or use our services, we may collect personal information such as your
-            name, email address, phone number, and business details. We only collect information you
-            voluntarily provide to us.
+            We collect only what you type into our forms or send us by email. Two forms on this
+            website collect personal information:
+          </p>
+          <ul>
+            <li>
+              <strong>Request a Call form:</strong> your name, your phone number, and whether you
+              ticked the "Text messages (optional)" box.
+            </li>
+            <li>
+              <strong>Free Business Intake form:</strong> your name, your business name, your phone
+              number, your email address, your website and industry if you give them, your message,
+              and whether you ticked the "Text messages (optional)" box.
+            </li>
+          </ul>
+          <p>
+            Each submission also records which form you used. If you email us, we receive your email
+            address and what you write.
+          </p>
+          <p>
+            The Demo Lab and the sample business websites have practice forms. What you type there
+            is not sent to us or anyone else. The Demo Lab keeps it in your browser for that tab
+            only, and it is gone when you close the tab.
           </p>
         </section>
 
@@ -34,20 +54,38 @@ function PrivacyPolicyPage() {
         </section>
 
         <section className="legal__section">
-          <h2>Data Sharing</h2>
+          <h2>Who Handles Your Information</h2>
           <p>
-            We do not sell, trade, or rent your personal information to third parties. We may share
-            data with trusted service providers who assist us in operating our business, subject to
-            confidentiality agreements.
+            We do not sell, trade, or rent your personal information to third parties. These
+            services handle it on our behalf:
+          </p>
+          <ul>
+            <li>
+              <strong>Netlify</strong> hosts this website. It receives and stores what you send
+              through our forms, checks each submission for spam, and emails it to our business
+              inbox. Like any web host, it also handles the technical details your browser sends
+              to load a page, such as your IP address.
+            </li>
+            <li>
+              <strong>Our email provider</strong> holds those emails and any email you send us.
+            </li>
+          </ul>
+        </section>
+
+        <section className="legal__section">
+          <h2>How Long We Keep It</h2>
+          <p>
+            Form submissions stay in our Netlify account, and their emails stay in our inbox, until
+            we delete them. We keep your details while we are talking with you or working together.
+            To have us delete what you sent, email <EmailLink className="legal__link" />.
           </p>
         </section>
 
         <section className="legal__section">
-          <h2>Cookies</h2>
+          <h2>Cookies and Tracking</h2>
           <p>
-            Our website may use cookies to enhance your browsing experience. You can choose to
-            disable cookies through your browser settings, though some features may not function
-            properly as a result.
+            This website does not set cookies and does not use analytics, advertising or tracking
+            tools.
           </p>
         </section>
 
@@ -62,17 +100,16 @@ function PrivacyPolicyPage() {
         <section className="legal__section">
           <h2>SMS / Text Message Communications</h2>
           <p>
-            By submitting our contact form and checking the SMS consent box, you agree to receive
-            text messages from SouthEast EdgeRunners at the phone number you provided. These messages
-            may include responses to your inquiry, follow-up information about our services, and
-            relevant business automation updates.
+            We send text messages only to people who tick the "Text messages (optional)" box on one
+            of our forms. If you tick it, you agree to receive text messages from SouthEast
+            EdgeRunners at the phone number you provided, about your inquiry, including updates,
+            reminders, and follow-ups.
           </p>
           <ul>
-            {/* TODO(legal): this names only the "Request a Call" form, but the intake form also
-                collects SMS consent. Owner is updating the wording; do not edit it here. */}
             <li>
-              <strong>Opt-in:</strong> SMS consent is obtained at the time you submit our "Request a Call" form.{' '}
-              <Placeholder>SMS opt-in wording to be updated</Placeholder>
+              <strong>Opt-in:</strong> SMS consent is given only by ticking the box on the Request a
+              Call form or the Free Business Intake form. The box starts unticked, and either form
+              can be sent without it. Each submission records your choice as yes or no.
             </li>
             <li><strong>Opt-out:</strong> Reply <strong>STOP</strong> at any time to unsubscribe from SMS messages. You will receive a one-time confirmation and no further messages will be sent.</li>
             <li><strong>Help:</strong> Reply <strong>HELP</strong> for assistance or contact us at <EmailLink className="legal__link" />.</li>
@@ -85,7 +122,8 @@ function PrivacyPolicyPage() {
         <section className="legal__section">
           <h2>Contact Us</h2>
           <p>
-            If you have any questions about this Privacy Policy, please contact us at{' '}
+            If you have any questions about this Privacy Policy, or want to see, correct or delete
+            what you sent us, please contact us at{' '}
             <EmailLink className="legal__link" />
             .
           </p>

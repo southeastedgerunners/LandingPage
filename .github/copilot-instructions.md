@@ -1,78 +1,49 @@
-# SouthEast EdgeRunners - Copilot Instructions
+# SouthEast EdgeRunners: instructions for coding agents
 
-## Project Overview
+The marketing site for SouthEast EdgeRunners: React 19, TypeScript (`strict`), React Router 7 and Vite, deployed to Netlify as a static SPA. Leads go through Netlify Forms.
 
-This repository is the SouthEast EdgeRunners marketing site for a business automation company. The app is a React + TypeScript + Vite frontend deployed to Netlify. Lead capture goes through Netlify Forms (see Lead capture below).
+Where the rules live. When this file and one of these disagree, they win:
 
-The homepage messaging should stay aligned with the business described in `instructions.md`: workflow automation with n8n, AI applications, website creation, Facebook ads, CRM lead routing, and automated text follow-up.
+- `PRODUCT.md`: who the site is for, what the business offers, and what must never be invented (numbers, testimonials, clients).
+- `DESIGN.md`: the visual system, Neon Circuit. Colours, type, layout and the named rules.
+- The tests. Several design rules are enforced by tests, listed below.
 
-## Build and Preview
+## Commands
 
 ```bash
-npm run dev
-npm run build
-npm run preview
+npm run dev        # Vite dev server
+npm test           # Vitest (jsdom + Testing Library)
+npm run build      # tsc type-check, then the production bundle in dist/
+npm run smoke      # build, then headless Chromium checks in tools/smoke.mjs
+node tools/mutation-check.mjs   # breaks one rule at a time in a disposable copy and runs the tests that should notice
 ```
 
-- `npm run build` runs TypeScript type-checking via `tsc` and then creates the production bundle with Vite.
-- `npm start` is an alias for `vite preview --port $PORT` used in deployment environments (e.g., Netlify).
-- `npm test` runs the Vitest suite (jsdom + Testing Library). There is no lint script.
+Browsers run headless with the GPU off (`--disable-gpu`). Don't add headed runs.
 
-## High-Level Architecture
+## Layout of the code
 
-- `src/main.tsx` is the entry point. It mounts the app with `createRoot`, wraps the app in `BrowserRouter`, and imports the global stylesheet from `src/index.css`.
-- `src/App.tsx` is intentionally thin and only defines the route tree. It renders a shared `Layout` route at `/`, with nested routes for:
-  - `index` -> `HomePage`
-  - `/privacy` -> `PrivacyPolicyPage`
-- `src/components/Layout.tsx` owns the persistent shell: brand, top navigation, main content area, and footer. Nested pages render through `<Outlet />`.
-- `src/pages/HomePage.tsx` contains the homepage content: hero, stats counter, how-it-works, and services sections.
-- `src/components/CallRequestForm.tsx` and `src/components/IntakeForm.tsx` own the lead forms; `Modal.tsx` wraps them in a native `<dialog>`.
-- `src/pages/PrivacyPolicyPage.tsx` is a static content page broken into titled sections.
+- `src/App.tsx` holds the routes: `/`, `/privacy`, `/terms`, `/quick-contact`, `/contact`, `/demo-lab`, and a 404 page. All render inside `src/components/Layout.tsx`.
+- `src/components/CallRequestForm.tsx` ("Request a Call") and `src/components/IntakeForm.tsx` ("Free Business Intake") are the two lead forms. They open in a native `<dialog>` (`Modal.tsx`) or as the `/quick-contact` and `/contact` pages.
+- `src/demo-lab/` is the Demo Lab: a simulated lead desk that runs in the visitor's tab and sends nothing.
+- `public/samples/` holds the sample sites for fictional businesses. Each has its own visual style and does not use DESIGN.md's tokens.
 
-## Lead capture
+## Design rules the tests enforce
 
-- Both forms (`src/components/CallRequestForm.tsx`, `src/components/IntakeForm.tsx`) POST URL-encoded data to `/` through `src/lib/submitLead.ts`. Netlify Forms stores the lead and sends the notification email. Netlify Forms doesn't accept JSON.
-- Netlify finds the forms by reading `index.html` at build time, so `index.html` holds a hidden static copy of each form. When you add, rename or remove a field, change both. A test fails if they differ.
-- The SMS consent checkbox is optional and unchecked by default. Each lead saves the answer as `smsConsent`: `yes` or `no`.
-- No environment variables are needed right now.
+- **Tokens only.** Raw colours live in `src/index.css` and nowhere else under `src/`. Components use the `--color-*` tokens. `src/palette.test.mjs` fails on a hex value in a component stylesheet and checks the contrast pairs.
+- **Neon Circuit.** Electric Blue, Neon Pink and Cyberpunk Orange on Graphite and Raised Charcoal. Each accent has one job (DESIGN.md, "The Accent Grammar Rule"). The earlier cyan and pink palette is gone.
+- **Mobile first.** Base styles are the phone layout. Wider layouts are added with `min-width` queries at 361, 561, 721 and 901px (the Demo Lab also uses 1024px and the header 1100px). `src/mobileFirst.test.mjs` fails on any `max-width` query.
+- **Font fallbacks.** A rule that sets `font-stretch` to a stretch token also sets the matching `--font-*` family. `src/fontFallback.test.mjs` checks this.
+- CSS class names are component-scoped BEM (`.lead-form__fields`). No utility classes or CSS Modules.
 
-## Styling
+## Lead capture and consent
 
-- `src/index.css` defines global resets, shared design tokens on `:root`, and the shared `.cta-button` style.
-- `src/components/Layout.css` handles the site shell, brand, nav, and footer.
-- `src/components/CallRequestModal.css` styles the modal overlay and form.
-- Page-specific CSS lives next to each page component.
-- Static branding assets live under `src/assets/`.
+- Both forms POST URL-encoded data to `/` through `src/lib/submitLead.ts`. Only a 2xx that was not redirected counts as sent. Anything else shows the email fallback and keeps what the visitor typed.
+- Netlify finds the forms by reading the hidden copies in `index.html` at build time. When you add, rename or remove a field, change both. `src/staticForms.test.tsx` fails if they differ.
+- The SMS consent checkbox (`src/components/SmsConsent.tsx`) is optional and unchecked by default. Each lead saves the answer as `smsConsent`: `yes` or `no`.
+- The consent wording, the Terms page and the Privacy Policy are compliance text. Tests pin them. Don't change their substance without the owner's review.
 
-## Key Conventions
+## Repository rules
 
-- Dark mode is the only supported theme. Always use CSS custom properties from `src/index.css`:
-
-```css
---color-background: #2b2b2b;
---color-text: #e6e6e6;
---color-muted: #b6b6b6;
---color-accent: #00b5c9;
---color-accent-alt: #ff2d8a;
---color-elevated: #353535;
---color-border: rgba(255, 255, 255, 0.08);
---shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.3);
-```
-
-- Keep the shared page frame intact: `.app-shell` -> `.site-header` + `.main-area` + `.footer`. New pages render inside the existing `Layout` route.
-- Internal navigation uses `NavLink` so the active state can apply `.nav-button--active`. The home link uses `end`.
-- CSS naming follows component-scoped BEM pattern (`.brand__line`, `.hero__content`, `.crm-modal__header`). No utility classes or CSS Modules.
-- The design language: rounded cards (12–20px), subtle gradient surfaces, teal/pink accent lighting, hover motion in the 150–180ms range.
-- The main responsive breakpoint is `@media (max-width: 720px)`; a secondary one at `@media (max-width: 560px)`.
-- `.cta-button` is defined in `src/index.css` and is available globally — do not redefine it in component CSS.
-- TypeScript is configured with `strict: true`. Avoid `any`; use proper interfaces or type aliases. `noEmit: true` means the TypeScript compiler only type-checks — Vite handles transpilation.
-- Key library versions: **React 19**, **React Router v7**. Use current API patterns (nested `<Routes>`/`<Route>` with `<Outlet />`).
-- If you add a new page, wire it in both `src/App.tsx` and `src/components/Layout.tsx`.
-- Tawk.to live chat is disabled for now. `src/components/TawkWidget.tsx` is a placeholder; the original integration is kept in `src/components/disabled/` for restoring after it is tested in a real browser.
-- Never commit `.env` files or secrets. `.gitignore` covers `.env` and `.env.*` (except `.env.example`).
-
-## Deployment
-
-- Frontend is a static Vite build (`dist/`) deployed to **Netlify**.
-- Build command: `npm run build` | Publish directory: `dist`
-- No Netlify environment variables are required at the moment.
+- This is a public repository. Never commit secrets, `.env` files, or private notes.
+- Agents don't commit `docs/worklog.md`. The owner keeps its latest entries private.
+- Live chat (Tawk.to) is switched off. `src/components/TawkWidget.tsx` renders nothing; the original is kept in `src/components/disabled/` until the owner decides whether chat returns (see `PLACEHOLDERS.md`).

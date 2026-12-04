@@ -2,12 +2,11 @@
   "name": "EdgeRunners",
   "version": "1.0.0",
   "description": "",
-  "main": "dist/index.js",
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "start": "vite preview --port $PORT",
     "test": "vitest run",
     "smoke": "npm run build && node tools/smoke.mjs"
   },

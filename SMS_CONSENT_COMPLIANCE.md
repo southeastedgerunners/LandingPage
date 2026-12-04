@@ -10,13 +10,15 @@ This document outlines the SMS consent implementation to meet Twilio regulatory 
 
 Both customer-facing forms now include explicit SMS opt-in checkboxes with compliant language:
 
-1. **CallRequestModal** (`src/components/CallRequestModal.tsx`)
-   - Quick "Request a Call" form
+1. **Request a Call** (`src/components/CallRequestForm.tsx`)
+   - Quick form: name and phone
    - SMS consent is optional
 
-2. **IntakeFormModal** (`src/components/IntakeFormModal.tsx`)
-   - Full "Business Intake" form
+2. **Free Business Intake** (`src/components/IntakeForm.tsx`)
+   - Full form
    - SMS consent is optional
+
+Both use the shared checkbox in `src/components/SmsConsent.tsx`, labelled "Text messages (optional)".
 
 ### Consent Language
 
@@ -39,12 +41,13 @@ This language satisfies Twilio requirements by explicitly stating:
 - The answer is saved with each lead as `smsConsent`: `yes` or `no`
 - Checkbox state properly resets on successful submission or modal close
 
+### Terms and Privacy Policy
+
+The Terms page says texts are sent only to people who tick the box, and that sending a form without it is not consent. `src/pages/TermsPage.test.tsx` pins that wording to the checkbox: its label, both form names, and that it starts unticked. The current Terms and Privacy wording is a draft awaiting the owner's review (see `docs/release-checklist.md`).
+
 ### Styling
 
-Checkbox styling in `src/components/CallRequestModal.css`:
-- Custom styled checkbox with teal accent color when checked
-- Proper focus states for accessibility
-- Responsive design for mobile
+Checkbox styling is in `src/components/forms.css` (`.consent`), with visible focus states.
 
 ### Next Steps for the Lead Pipeline
 
@@ -66,4 +69,4 @@ To verify compliance:
 - This implementation aligns with **Twilio's SMS regulations** for explicit prior written consent
 - Consent is tied to **inquiry-specific messaging** (not general marketing)
 - Always maintain records of when users provided consent
-- Honor STOP requests immediately in your n8n workflow
+- Honor STOP requests immediately in whatever sends the texts

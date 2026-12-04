@@ -33,6 +33,20 @@ describe('CallRequestProvider', () => {
     expect(nameField().value).toBe('Dana');
   });
 
+  it('keeps the input when a failed send is closed and reopened', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })));
+    renderProvider();
+    fireEvent.click(screen.getByText('Open call form'));
+    fireEvent.change(nameField(), { target: { value: 'Dana' } });
+    fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '6065551234' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Request a Call' }));
+    await screen.findByRole('alert');
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+    fireEvent.click(screen.getByText('Open call form'));
+    expect(nameField().value).toBe('Dana');
+    expect(screen.getByLabelText<HTMLInputElement>('Phone Number').value).toBe('(606) 555-1234');
+  });
+
   it('starts with a fresh form after a successful send', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
     renderProvider();

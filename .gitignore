@@ -18,8 +18,9 @@ dist
 *.pem
 *.key
 
-# OS files
+# OS and editor files
 .DS_Store
+.idea/
 
 # Local tool output and runtime state
 .playwright-mcp/

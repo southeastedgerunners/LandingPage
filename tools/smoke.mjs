@@ -143,6 +143,8 @@ async function menuChecks(browser, width) {
 async function desktopTabOrder(browser) {
   const { page, context } = await newPage(browser, 1280);
   await page.goto(`${origin}/`);
+  // React renders after the load event; a Tab pressed before the header exists lands on the body.
+  await page.getByRole('link', { name: 'Skip to content' }).waitFor({ state: 'attached' });
   const stops = [];
   for (let i = 0; i < 8; i += 1) {
     await page.keyboard.press('Tab');
@@ -222,6 +224,68 @@ async function brokenDemoChecks(browser) {
   await broken.context.close();
 }
 
+/** Elements inside the Demo Lab whose box runs past the demo's right edge or the screen's. */
+function overflowingDemo(page) {
+  return page.evaluate(() => {
+    const lab = document.querySelector('.lab');
+    const edge = Math.min(lab.getBoundingClientRect().right, document.documentElement.clientWidth) + 1;
+    const wide = [...lab.querySelectorAll('*')].filter((el) => el.getBoundingClientRect().right > edge);
+    return {
+      pageScrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      wide: wide.map((el) => `${el.tagName.toLowerCase()}.${el.className} ${Math.round(el.getBoundingClientRect().right - edge)}px`),
+    };
+  });
+}
+
+/** One unbroken word in every field the demo shows back, at the longest length each field accepts. */
+async function longWordChecks(browser) {
+  const { page, context, errors } = await newPage(browser, 390);
+  await page.goto(`${origin}/demo-lab`);
+  const form = page.getByRole('form', { name: /Blackbriar quote request/ });
+  await form.getByLabel('Name', { exact: true }).fill('W'.repeat(120));
+  await form.getByLabel('Mobile number').fill('6065550142');
+  await form.getByLabel(/^Email/).fill(`${'e'.repeat(120)}@example.com`);
+  await form.getByLabel('Vehicle').fill('V'.repeat(120));
+  await form.locator('.bb__choice').first().click();
+  await form.getByLabel(/^Anything we should know/).fill('M'.repeat(2000));
+  await form.getByRole('button', { name: 'Request a quote' }).click();
+  await settle(page, () => document.body.textContent.includes('We have your request'));
+  const thanks = await overflowingDemo(page);
+  check(!thanks.pageScrolls && thanks.wide.length === 0, '390px: long unbroken words stay inside the Demo Lab on the thank-you screen',
+    thanks.wide.slice(0, 3).join(', ') || (thanks.pageScrolls ? 'page scrolls sideways' : ''));
+
+  // Dispatched clicks: on a page that overflows, Playwright's click waits out its timeout and the desk check never runs.
+  await page.getByRole('button', { name: 'See the owner’s view' }).dispatchEvent('click');
+  await page.getByLabel('Add a note').fill('N'.repeat(1000));
+  await page.getByRole('button', { name: 'Save note' }).dispatchEvent('click');
+  await settle(page, () => document.body.textContent.includes('N'.repeat(1000)));
+  const desk = await overflowingDemo(page);
+  check(!desk.pageScrolls && desk.wide.length === 0, '390px: long unbroken words stay inside the owner desk',
+    desk.wide.slice(0, 3).join(', ') || (desk.pageScrolls ? 'page scrolls sideways' : ''));
+  check(errors.length === 0, '390px: no page errors with long words in the Demo Lab', errors.join('; '));
+  await context.close();
+}
+
+/** The Privacy Policy says the site sets no cookies and loads no tracking: every page and sample, checked in one browser. */
+async function noCookiesOrThirdPartiesChecks(browser) {
+  const samples = readdirSync(join(root, 'public/samples')).filter((name) => existsSync(join(root, 'public/samples', name, 'index.html')));
+  const paths = ['/', '/privacy', '/terms', '/contact', '/quick-contact', '/demo-lab', '/samples/', ...samples.map((name) => `/samples/${name}/`)];
+  const { page, context } = await newPage(browser, 1280);
+  const offOrigin = new Set();
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (!['data:', 'blob:'].includes(url.protocol) && url.origin !== origin) offOrigin.add(url.origin);
+  });
+  for (const path of paths) {
+    await page.goto(`${origin}${path}`, { waitUntil: 'networkidle' });
+  }
+  const cookies = await context.cookies();
+  const documentCookies = await page.evaluate(() => document.cookie);
+  check(cookies.length === 0 && documentCookies === '', `${paths.length} pages set no cookies`, cookies.map((c) => c.name).join(', '));
+  check(offOrigin.size === 0, `${paths.length} pages request nothing from another origin`, [...offOrigin].join(', '));
+  await context.close();
+}
+
 /** The four samples that used to hard-code dates, opened on a fixed later day: they run and show that day's dates. */
 async function sampleDateChecks(browser) {
   const expected = {
@@ -238,6 +302,15 @@ async function sampleDateChecks(browser) {
     check(shown.includes(text) && errors.length === 0, `390px: ${sample} on 2027-03-10 shows "${text}"`, `shows "${shown.trim()}"${errors.length ? `; errors: ${errors.join('; ')}` : ''}`);
     await context.close();
   }
+
+  // At 1 pm on a Wednesday only 3:45 is still ahead; the hidden times must not show.
+  const { page, context } = await newPage(browser, 390);
+  await page.clock.setFixedTime(new Date(2027, 2, 10, 13, 0));
+  await page.goto(`${origin}/samples/salon-1/`);
+  const visible = await page.locator('.today-chips label').evaluateAll((labels) =>
+    labels.filter((label) => label.getClientRects().length > 0).map((label) => label.textContent.trim()));
+  check(JSON.stringify(visible) === '["3:45"]', '390px: salon-1 at 1 pm shows only the times still ahead today', `shows ${JSON.stringify(visible)}`);
+  await context.close();
 }
 
 const server = await startPreview();
@@ -246,7 +319,9 @@ try {
   for (const width of PHONE_WIDTHS) await group(`${width}px: menu checks ran`, () => menuChecks(browser, width));
   for (const width of [320, 390]) await group(`${width}px: intake sheet checks ran`, () => intakeSheetChecks(browser, width));
   await group('broken demo checks ran', () => brokenDemoChecks(browser));
+  await group('390px: Demo Lab long-word checks ran', () => longWordChecks(browser));
   await group('sample date checks ran', () => sampleDateChecks(browser));
+  await group('no-cookie checks ran', () => noCookiesOrThirdPartiesChecks(browser));
   await group('1280px: tab order check ran', () => desktopTabOrder(browser));
 } finally {
   await browser.close();

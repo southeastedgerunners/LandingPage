@@ -13,6 +13,8 @@ interface Props {
   headingId: string;
   headingLevel?: 'h1' | 'h2';
   onDone: () => void;
+  /** Called once the lead is accepted, before the success screen shows. */
+  onSent?: () => void;
   doneLabel?: string;
 }
 
@@ -44,7 +46,7 @@ function emailError(value: string): string | undefined {
   return undefined;
 }
 
-function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done' }: Props) {
+function IntakeForm({ headingId, headingLevel = 'h2', onDone, onSent, doneLabel = 'Done' }: Props) {
   const [form, setForm] = useState(EMPTY);
   const [smsConsent, setSmsConsent] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -83,6 +85,7 @@ function IntakeForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done'
     });
     setStatus(statusFor(result));
     if (result === 'sent') {
+      onSent?.();
       setForm(EMPTY);
       setSmsConsent(false);
       setAttempted(false);

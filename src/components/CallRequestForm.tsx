@@ -15,13 +15,15 @@ interface Props {
   headingLevel?: 'h1' | 'h2';
   /** Called from the success screen's button. */
   onDone: () => void;
+  /** Called once the lead is accepted, before the success screen shows. */
+  onSent?: () => void;
   doneLabel?: string;
 }
 
 const EMPTY = { contactName: '', phone: '', 'bot-field': '' };
 const FIELD_ORDER = ['contactName', 'phone'];
 
-function CallRequestForm({ headingId, headingLevel = 'h2', onDone, doneLabel = 'Done' }: Props) {
+function CallRequestForm({ headingId, headingLevel = 'h2', onDone, onSent, doneLabel = 'Done' }: Props) {
   const [form, setForm] = useState(EMPTY);
   const [smsConsent, setSmsConsent] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -57,6 +59,7 @@ function CallRequestForm({ headingId, headingLevel = 'h2', onDone, doneLabel = '
     });
     setStatus(statusFor(result));
     if (result === 'sent') {
+      onSent?.();
       setForm(EMPTY);
       setSmsConsent(false);
       setAttempted(false);

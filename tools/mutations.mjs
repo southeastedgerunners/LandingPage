@@ -5,6 +5,9 @@ const CALL = 'src/components/CallRequestForm.tsx';
 const INTAKE_TEST = 'src/components/IntakeForm.test.tsx';
 const CALL_TEST = 'src/components/CallRequestForm.test.tsx';
 const LIMITS_TEST = 'src/fieldLimits.test.tsx';
+const DIALOG = 'src/components/useLeadDialog.ts';
+const CONTEXT_TEST = 'src/components/CallRequestContext.test.tsx';
+const HOME_TEST = 'src/pages/HomePage.test.tsx';
 
 export const MUTATIONS = [
   {
@@ -134,5 +137,37 @@ export const MUTATIONS = [
     find: ' maxLength={MAX_LENGTH.note}',
     replace: '',
     tests: [LIMITS_TEST],
+  },
+  {
+    id: 'Q5a',
+    rule: 'closing a dialog after a send gives the next opening a fresh form',
+    file: DIALOG,
+    find: '      setFormKey((key) => key + 1);\n',
+    replace: '',
+    tests: [CONTEXT_TEST, HOME_TEST],
+  },
+  {
+    id: 'Q5b',
+    rule: 'closing a dialog before a send keeps the half-typed form',
+    file: DIALOG,
+    find: '      if (!sent.current) return;\n',
+    replace: '',
+    tests: [CONTEXT_TEST],
+  },
+  {
+    id: 'Q5c',
+    rule: 'the intake form reports a send to its dialog',
+    file: INTAKE,
+    find: '      onSent?.();\n',
+    replace: '',
+    tests: [HOME_TEST],
+  },
+  {
+    id: 'Q5d',
+    rule: 'the call form reports a send to its dialog',
+    file: CALL,
+    find: '      onSent?.();\n',
+    replace: '',
+    tests: [CONTEXT_TEST],
   },
 ];

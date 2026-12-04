@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Modal from '../components/Modal';
 import IntakeForm from '../components/IntakeForm';
+import { useLeadDialog } from '../components/useLeadDialog';
 import { useCallRequest } from '../components/CallRequestContext';
 import Placeholder from '../components/Placeholder';
 import EmailLink from '../components/EmailLink';
@@ -55,12 +56,11 @@ function useExampleLog() {
 function HomePage() {
   usePageTitle();
   const openCallRequest = useCallRequest();
-  const [isIntakeOpen, setIsIntakeOpen] = useState(false);
-  const [intakeKey, setIntakeKey] = useState(0);
+  const intake = useLeadDialog();
   const exampleLog = useExampleLog();
 
   const intakeLink = (label: string) => (
-    <button type="button" className="text-link" onClick={() => setIsIntakeOpen(true)}>
+    <button type="button" className="text-link" onClick={intake.open}>
       {label}
     </button>
   );
@@ -242,15 +242,8 @@ function HomePage() {
         </section>
       </div>
 
-      <Modal isOpen={isIntakeOpen} onClose={() => setIsIntakeOpen(false)} labelledBy="intake-title">
-        <IntakeForm
-          key={intakeKey}
-          headingId="intake-title"
-          onDone={() => {
-            setIsIntakeOpen(false);
-            setIntakeKey(k => k + 1);
-          }}
-        />
+      <Modal isOpen={intake.isOpen} onClose={intake.close} labelledBy="intake-title">
+        <IntakeForm key={intake.formKey} headingId="intake-title" onSent={intake.markSent} onDone={intake.close} />
       </Modal>
     </>
   );

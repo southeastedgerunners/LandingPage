@@ -143,6 +143,8 @@ async function menuChecks(browser, width) {
 async function desktopTabOrder(browser) {
   const { page, context } = await newPage(browser, 1280);
   await page.goto(`${origin}/`);
+  // React renders after the load event; a Tab pressed before the header exists lands on the body.
+  await page.getByRole('link', { name: 'Skip to content' }).waitFor({ state: 'attached' });
   const stops = [];
   for (let i = 0; i < 8; i += 1) {
     await page.keyboard.press('Tab');

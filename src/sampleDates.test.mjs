@@ -14,6 +14,15 @@ function visit(sample, now) {
 }
 
 const texts = (selector) => [...document.querySelectorAll(selector)].map((el) => el.textContent?.trim());
+const shownTimes = (name) => [...document.querySelectorAll(`input[name="${name}"]`)].filter((input) => !input.closest('label').hidden).map((input) => input.value);
+const openTimes = (name) => [...document.querySelectorAll(`input[name="${name}"]`)].filter((input) => !input.disabled).map((input) => input.value);
+const checkedValue = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
+
+function choose(name, value) {
+  const input = document.querySelector(`input[name="${name}"][value="${value}"]`);
+  input.checked = true;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
 const text = (selector) => document.querySelector(selector)?.textContent?.trim();
 
 afterEach(() => {
@@ -48,6 +57,28 @@ describe('salon-1 (Ten Tips) booking days', () => {
     expect(text('.today-label')).toBe('NEXT OPEN');
     expect(text('.today-date')).toBe('Thursday, Mar 11');
   });
+
+  // Wednesday's times are 10:00, 12:15 and 3:45 (in the afternoon).
+  it('offers only the times still ahead today', () => {
+    visit('salon-1', new Date(2027, 2, 10, 13, 0));
+    expect(text('.today-label')).toBe('OPEN TODAY');
+    expect(shownTimes('today-time')).toEqual(['3:45']);
+    expect(checkedValue('today-time')).toBe('3:45');
+    expect(text('.btn-today .btn-label')).toBe('Book 3:45 today');
+    expect(checkedValue('day')).toBe('wed');
+    expect(shownTimes('time')).toEqual(['3:45']);
+    expect(checkedValue('time')).toBe('3:45');
+
+    choose('day', 'thu');
+    expect(shownTimes('time')).toEqual(['1:30', '3:00', '6:00']);
+  });
+
+  it('moves on to the next open day once today’s last time has passed', () => {
+    visit('salon-1', new Date(2027, 2, 10, 16, 0));
+    expect(text('.today-label')).toBe('NEXT OPEN');
+    expect(text('.today-date')).toBe('Thursday, Mar 11');
+    expect(shownTimes('today-time')).toEqual(['1:30', '3:00', '6:00']);
+  });
 });
 
 describe('salon-2 (Little Lacquer) booking days', () => {
@@ -57,6 +88,32 @@ describe('salon-2 (Little Lacquer) booking days', () => {
     expect(texts('.days .day-num')).toEqual(['10', '11', '12', '13', '16']);
     expect(text('.field--day .field-aside')).toBe('March');
     expect(text('.recap-text')).toMatch(/Friday, March 12 at/);
+  });
+
+  it('stops offering today after closing time', () => {
+    visit('salon-2', new Date(2027, 2, 10, 18, 30));
+    expect(texts('.days .day-name')).toEqual(['Thu', 'Fri', 'Sat', 'Tue', 'Wed']);
+    expect(texts('.days .day-num')).toEqual(['11', '12', '13', '16', '17']);
+  });
+
+  it('stops offering today once its last time has started', () => {
+    visit('salon-2', new Date(2027, 2, 10, 16, 30));
+    expect(texts('.days .day-name')[0]).toBe('Thu');
+  });
+
+  it('stops offering a Saturday once no time left can finish by its 3 o’clock closing', () => {
+    visit('salon-2', new Date(2027, 2, 13, 13, 45));
+    expect(texts('.days .day-name')[0]).toBe('Tue');
+  });
+
+  it('offers only the times still ahead today', () => {
+    visit('salon-2', new Date(2027, 2, 10, 12, 0));
+    expect(texts('.days .day-name')[0]).toBe('Wed');
+    choose('day', '10');
+    expect(openTimes('time')).toEqual(['1:30', '4:00']);
+    expect(text('.recap-text')).toMatch(/Wednesday, March 10 at 1:30/);
+    choose('day', '11');
+    expect(openTimes('time')).toEqual(['9:30', '11:00', '1:30', '4:00']);
   });
 
   it('names both months when the days cross into the next one', () => {

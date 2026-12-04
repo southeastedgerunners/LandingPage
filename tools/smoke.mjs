@@ -280,6 +280,15 @@ async function sampleDateChecks(browser) {
     check(shown.includes(text) && errors.length === 0, `390px: ${sample} on 2027-03-10 shows "${text}"`, `shows "${shown.trim()}"${errors.length ? `; errors: ${errors.join('; ')}` : ''}`);
     await context.close();
   }
+
+  // At 1 pm on a Wednesday only 3:45 is still ahead; the hidden times must not show.
+  const { page, context } = await newPage(browser, 390);
+  await page.clock.setFixedTime(new Date(2027, 2, 10, 13, 0));
+  await page.goto(`${origin}/samples/salon-1/`);
+  const visible = await page.locator('.today-chips label').evaluateAll((labels) =>
+    labels.filter((label) => label.getClientRects().length > 0).map((label) => label.textContent.trim()));
+  check(JSON.stringify(visible) === '["3:45"]', '390px: salon-1 at 1 pm shows only the times still ahead today', `shows ${JSON.stringify(visible)}`);
+  await context.close();
 }
 
 const server = await startPreview();

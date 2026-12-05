@@ -143,6 +143,14 @@ function HomePage() {
           <div className="lab-teaser__copy">
             <h2 id="lab-teaser-title">{demoLab.title}</h2>
             <p>{demoLab.lead}</p>
+            {/* Plain links: each demo is its own app, so the router would show its 404. */}
+            <ul className="lab-teaser__demos" aria-label="Demos">
+              {demoLab.demos.map(({ label, href }) => (
+                <li key={href}>
+                  <a className="inline-link" href={href}>{label}</a>
+                </li>
+              ))}
+            </ul>
           </div>
           <Link className="lab-teaser__link" to={demoLab.href}>{demoLab.linkLabel}</Link>
         </section>

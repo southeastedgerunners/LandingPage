@@ -115,6 +115,13 @@ export const demoLab = {
   lead: 'Send a request as a customer, then switch to the owner’s side and see it waiting in the real lead desk, with a made-up business. It takes about a minute, and nothing you type leaves your browser.',
   linkLabel: 'Open the Demo Lab',
   href: '/demo-lab',
+  /** Each demo app on its own. They are separate builds under /showroom/, not routes of this site. */
+  demos: [
+    { label: 'Leads demo', href: '/showroom/leads/' },
+    { label: 'Booking demo', href: '/showroom/booking/' },
+    { label: 'Barbershop customer site', href: '/showroom/barber/' },
+    { label: 'Barbershop staff app', href: '/showroom/barber/desk' },
+  ],
 };
 
 export const sampleSites = {

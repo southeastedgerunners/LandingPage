@@ -56,6 +56,35 @@ describe('sample sites', () => {
   });
 });
 
+describe('demo links', () => {
+  it('opens each demo app directly, as a full page load outside the app router', () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    renderExample();
+    const links = screen.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('/showroom/'));
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Leads demo', '/showroom/leads/'],
+      ['Booking demo', '/showroom/booking/'],
+      ['Barbershop customer site', '/showroom/barber/'],
+      ['Barbershop staff app', '/showroom/barber/desk'],
+    ]);
+    expect(screen.getByRole('link', { name: 'Open the Demo Lab' }).getAttribute('href')).toBe('/demo-lab');
+
+    // The router cancels clicks it handles. Window sees the click after the router, then stops jsdom navigating.
+    const routerHandled: boolean[] = [];
+    const record = (event: MouseEvent) => {
+      routerHandled.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    window.addEventListener('click', record);
+    try {
+      for (const link of links) fireEvent.click(link);
+    } finally {
+      window.removeEventListener('click', record);
+    }
+    expect(routerHandled).toEqual([false, false, false, false]);
+  });
+});
+
 describe('hero headline', () => {
   it('reads as one sentence even though its last word is styled apart', () => {
     vi.stubGlobal('IntersectionObserver', undefined);

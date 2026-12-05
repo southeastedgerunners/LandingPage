@@ -151,6 +151,23 @@
   max-width: var(--measure);
 }
 
+.lab-teaser__demos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-teaser__demos a {
+  display: inline-block;
+  /* Grow the hit area to 44px tall without moving the text. */
+  padding-block: 0.7rem;
+  margin-block: -0.35rem;
+  font-weight: 650;
+}
+
 .lab-teaser__link {
   align-self: flex-start;
   display: inline-flex;

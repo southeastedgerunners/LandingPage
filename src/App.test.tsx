@@ -31,6 +31,14 @@ describe('routes', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
+  it('shows the showroom at /showroom', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('Not found', { status: 404 })));
+    renderAt('/showroom');
+    expect(screen.getByRole('heading', { level: 1, name: 'The real apps, with made-up businesses' })).toBeTruthy();
+    expect(document.title).toBe('Showroom · SouthEast EdgeRunners');
+    expect(await screen.findAllByText(/isn’t available on this copy of the site/)).toHaveLength(3);
+  });
+
   it('gives each page its own title', () => {
     renderAt('/privacy');
     expect(document.title).toBe('Privacy Policy · SouthEast EdgeRunners');

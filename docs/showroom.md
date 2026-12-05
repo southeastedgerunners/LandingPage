@@ -44,3 +44,17 @@ The script stops without changing the manifest if any of these is true:
 The page shows a demo only when its `showroom-build.json` names the pinned commit. Otherwise it shows a placeholder with a link to the intake form. A deploy built from git alone has no `public/showroom/`, so it shows the placeholders.
 
 `public/_headers` lets only this site frame anything under `/showroom/`. Each demo keeps its own content policy inside the frame. `vite preview` sends the same headers, so `node tools/smoke.mjs` checks them.
+
+## Reloads and deep links
+
+Each demo changes its address as a visitor clicks around, and some change it as they start. A reload, or a link to one of those addresses, asks the host for a path that is not a file. `public/_redirects` answers any such path under `/showroom/<module>/` with that demo's `index.html`, ahead of the site's own catch-all. A real file, such as a script or `showroom-build.json`, is still served as itself. `vite preview` follows the same file, so `node tools/smoke.mjs` reloads and deep-links each demo at 390 px and 1280 px, full screen and in its frame.
+
+A new module needs its own line in `public/_redirects`. `tools/netlifyRedirects.test.mjs` fails until it has one above the catch-all.
+
+## What the frames don't isolate
+
+The frames load from this site's own origin and have no `sandbox` attribute. A demo inside a frame can therefore reach the page around it. A call such as `parent.fetch('/')` from inside a frame goes out with this site's permissions, not the demo's, and its content policy does not stop it.
+
+So "nothing you type leaves your browser" holds because the demos are our own code, pinned to a known commit and built to make no requests. The browser does not enforce it from outside. Each demo's own `connect-src 'none'` stops the demo's own requests, which `tools/showroom/pin.mjs` and the smoke check both confirm. It does not stop a call through `parent`.
+
+Adding `sandbox="allow-scripts allow-same-origin"` would not change this. A same-origin frame that may run scripts can remove its own sandbox. Real isolation would need the demos served from another origin, which is a hosting decision for the owner.

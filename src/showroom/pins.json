@@ -3,21 +3,21 @@
     {
       "id": "leads",
       "product": "EdgeDesk.Leads",
-      "commit": "80495e527a02e454f87db8cf69b4962f54a1adbf",
+      "commit": "4f1540d1eff8f79b7aad8bdddc41334c9ab2dcde",
       "contractVersion": "1.1.0",
       "builtOn": "2026-12-04"
     },
     {
       "id": "booking",
       "product": "EdgeDesk.Booking",
-      "commit": "06f353bcc04588925ec3002a44ecef1b32b54b4e",
+      "commit": "7b6c399c0dd3236b6778c737298100e5e1a326f8",
       "contractVersion": "1.1.0",
       "builtOn": "2026-12-04"
     },
     {
       "id": "barber",
       "product": "EdgeDesk.Barber",
-      "commit": "1d840e82f3ab6e863f9739834df9b28513c1455f",
+      "commit": "4d82a2783de48edcff2dcb755d33a7ef092c88a0",
       "contractVersion": null,
       "builtOn": "2026-12-04"
     }

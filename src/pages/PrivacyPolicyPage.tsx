@@ -36,9 +36,10 @@ function PrivacyPolicyPage() {
             address and what you write.
           </p>
           <p>
-            The Demo Lab and the sample business websites have practice forms. What you type there
-            is not sent to us or anyone else. The Demo Lab keeps it in your browser for that tab
-            only, and it is gone when you close the tab.
+            The showroom demos and the sample business websites have practice forms. What you type
+            there is not sent to us or anyone else. The showroom demos keep it in this browser's
+            storage on your device, so it can still be there when you come back. Clearing this
+            site's data in your browser removes it.
           </p>
         </section>
 

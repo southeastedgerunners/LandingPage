@@ -22,16 +22,16 @@ Browsers run headless with the GPU off (`--disable-gpu`). Don't add headed runs.
 
 ## Layout of the code
 
-- `src/App.tsx` holds the routes: `/`, `/privacy`, `/terms`, `/quick-contact`, `/contact`, `/demo-lab`, and a 404 page. All render inside `src/components/Layout.tsx`.
+- `src/App.tsx` holds the routes: `/`, `/privacy`, `/terms`, `/quick-contact`, `/contact`, `/demo-lab`, `/showroom`, and a 404 page. All render inside `src/components/Layout.tsx`.
 - `src/components/CallRequestForm.tsx` ("Request a Call") and `src/components/IntakeForm.tsx` ("Free Business Intake") are the two lead forms. They open in a native `<dialog>` (`Modal.tsx`) or as the `/quick-contact` and `/contact` pages.
-- `src/demo-lab/` is the Demo Lab: a simulated lead desk that runs in the visitor's tab and sends nothing.
+- `src/pages/ShowroomPage.tsx` is the showroom. It frames demo builds of the EdgeDesk apps, pinned in `src/showroom/pins.json` and built by `tools/showroom/pin.mjs` into the ignored `public/showroom/` (see `docs/showroom.md`). Module code is never committed here. `src/pages/DemoLabPage.tsx` sends visitors to the Leads demo there.
 - `public/samples/` holds the sample sites for fictional businesses. Each has its own visual style and does not use DESIGN.md's tokens.
 
 ## Design rules the tests enforce
 
 - **Tokens only.** Raw colours live in `src/index.css` and nowhere else under `src/`. Components use the `--color-*` tokens. `src/palette.test.mjs` fails on a hex value in a component stylesheet and checks the contrast pairs.
 - **Neon Circuit.** Electric Blue, Neon Pink and Cyberpunk Orange on Graphite and Raised Charcoal. Each accent has one job (DESIGN.md, "The Accent Grammar Rule"). The earlier cyan and pink palette is gone.
-- **Mobile first.** Base styles are the phone layout. Wider layouts are added with `min-width` queries at 361, 561, 721 and 901px (the Demo Lab also uses 1024px and the header 1100px). `src/mobileFirst.test.mjs` fails on any `max-width` query.
+- **Mobile first.** Base styles are the phone layout. Wider layouts are added with `min-width` queries at 361, 561, 721 and 901px (the header also uses 1100px). `src/mobileFirst.test.mjs` fails on any `max-width` query.
 - **Font fallbacks.** A rule that sets `font-stretch` to a stretch token also sets the matching `--font-*` family. `src/fontFallback.test.mjs` checks this.
 - CSS class names are component-scoped BEM (`.lead-form__fields`). No utility classes or CSS Modules.
 

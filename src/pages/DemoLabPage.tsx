@@ -1,18 +1,15 @@
 import { Link } from 'react-router-dom';
-import InquiryDemo from '../demo-lab/InquiryDemo';
-import { clearSavedDemo } from '../demo-lab/gateway';
-import ErrorBoundary from '../components/ErrorBoundary';
 import { useCallRequest } from '../components/CallRequestContext';
 import { contactRegion } from '../components/PhoneCallBar';
 import { usePageTitle } from '../lib/usePageTitle';
-import '../demo-lab/DemoLab.css';
+import './DemoLabPage.css';
 // The closing panel shares the homepage's styles.
 import './HomePage.css';
 
 function DemoLabPage() {
   usePageTitle(
     'Demo Lab',
-    'Try a working piece of the software SouthEast EdgeRunners builds: send a request from a sample business website and watch it land in the owner’s lead desk.',
+    'Try a working piece of the software SouthEast EdgeRunners builds: send a request as a customer and handle it as the owner, in the real EdgeDesk.Leads with a made-up business.',
   );
   const openCallRequest = useCallRequest();
 
@@ -21,43 +18,18 @@ function DemoLabPage() {
       <header className="demo-lab__intro">
         <h1>Try the software before you talk to us.</h1>
         <p className="demo-lab__lead">
-          Send a request from a sample business’s website, then switch sides and handle it the way the owner would.
+          Send a request as a customer, then switch sides and handle it the way the owner would. It’s the real lead desk
+          we build on, EdgeDesk.Leads, running with a made-up business.
         </p>
         <p className="demo-lab__notice">
-          <strong>Practice only.</strong> The business, its customers and anything you type are made up. Nothing is
-          sent anywhere, and it all stays in this browser tab.
+          <strong>Practice only.</strong> Fictional demo data. Nothing you type leaves your browser.
+        </p>
+        <p className="demo-lab__actions">
+          <Link className="cta-button" to="/showroom#leads">
+            Open the Leads demo
+          </Link>
         </p>
       </header>
-
-      {/* A contact region, so the real call bar stays out of the way of the practice form. */}
-      <section className="demo-lab__demo" aria-labelledby="inquiry-title" {...contactRegion}>
-        <div className="demo-lab__heading">
-          <h2 id="inquiry-title">A website request, straight into the owner’s lead list</h2>
-          <p>
-            Most requests arrive by email or voicemail and get copied somewhere by hand, or forgotten. Here the
-            website’s form feeds the lead desk directly.
-          </p>
-        </div>
-        <ErrorBoundary
-          fallback={(retry) => (
-            <div className="lab__failed" role="alert">
-              <p>The demo stopped working in this tab. Start over to load the sample leads again. Nothing you typed was sent anywhere.</p>
-              <button
-                type="button"
-                className="cta-button"
-                onClick={() => {
-                  clearSavedDemo();
-                  retry();
-                }}
-              >
-                Start over
-              </button>
-            </div>
-          )}
-        >
-          <InquiryDemo />
-        </ErrorBoundary>
-      </section>
 
       <section className="demo-lab__real" aria-labelledby="real-title">
         <h2 id="real-title">What’s real here</h2>
@@ -70,18 +42,17 @@ function DemoLabPage() {
             </dd>
           </div>
           <div>
-            <dt>This copy</dt>
+            <dt>The software</dt>
             <dd>
-              Simulated. It runs only in your browser, with a made-up detailing shop and made-up leads. In a real
-              build, requests go to the business’s own lead desk and the owner gets an alert.
+              The demo is the real app at a dated version, running only in your browser with a made-up business. In a
+              real setup, requests go to the business’s own lead desk and the owner gets an alert.
             </dd>
           </div>
           <div>
-            <dt>The business</dt>
+            <dt>More to try</dt>
             <dd>
-              Blackbriar Detail Co. is a sample. You can{' '}
-              <a className="inline-link" href="/samples/detail-1/">see its full website</a>, or{' '}
-              <Link className="inline-link" to="/#sample-sites">browse the other sample sites</Link>.
+              The <Link className="inline-link" to="/showroom">showroom</Link> also has online booking and a
+              barbershop’s own app. You can also <a className="inline-link" href="/samples/">browse the sample sites</a>.
             </dd>
           </div>
         </dl>

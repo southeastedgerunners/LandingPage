@@ -31,6 +31,14 @@ describe('routes', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
+  it('shows the showroom at /showroom', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('Not found', { status: 404 })));
+    renderAt('/showroom');
+    expect(screen.getByRole('heading', { level: 1, name: 'The real apps, with made-up businesses' })).toBeTruthy();
+    expect(document.title).toBe('Showroom · SouthEast EdgeRunners');
+    expect(await screen.findAllByText(/isn’t available on this copy of the site/)).toHaveLength(3);
+  });
+
   it('gives each page its own title', () => {
     renderAt('/privacy');
     expect(document.title).toBe('Privacy Policy · SouthEast EdgeRunners');
@@ -169,6 +177,6 @@ describe('site navigation', () => {
     renderAt('/');
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Demo Lab' }));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Try the software before you talk to us.');
-    expect(screen.getByRole('form', { name: /quote request \(practice\)/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open the Leads demo' }).getAttribute('href')).toBe('/showroom#leads');
   });
 });

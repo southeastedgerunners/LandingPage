@@ -6,6 +6,7 @@ import TermsPage from './pages/TermsPage';
 import QuickContactPage from './pages/QuickContactPage';
 import ContactPage from './pages/ContactPage';
 import DemoLabPage from './pages/DemoLabPage';
+import ShowroomPage from './pages/ShowroomPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import SiteError from './components/SiteError';
@@ -21,6 +22,7 @@ function App() {
           <Route path="quick-contact" element={<QuickContactPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="demo-lab" element={<DemoLabPage />} />
+          <Route path="showroom" element={<ShowroomPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

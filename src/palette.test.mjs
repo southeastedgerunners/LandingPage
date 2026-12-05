@@ -76,14 +76,3 @@ describe('Neon Circuit palette', () => {
     expect(contrast(mix(muted, elevated, mutedShare('color-placeholder')), elevated)).toBeGreaterThanOrEqual(4.5);
   });
 });
-
-describe('Blackbriar Detail Co. palette', () => {
-  it.each(['bb-ink', 'bb-muted', 'bb-green', 'bb-brass', 'bb-error'])('%s text reaches 4.5:1 on the paper', (text) => {
-    expect(contrast(token(text), token('bb-paper'))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('keeps paper labels on the green button readable and field borders visible', () => {
-    expect(contrast(token('bb-paper'), token('bb-green'))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token('bb-field-border'), token('bb-paper'))).toBeGreaterThanOrEqual(3);
-  });
-});

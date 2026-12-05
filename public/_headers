@@ -1,0 +1,4 @@
+# Only this site may frame the module demos. Each demo keeps its own content policy inside the frame.
+/showroom/*
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN

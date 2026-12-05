@@ -112,7 +112,7 @@ export const steps: Step[] = [
 
 export const demoLab = {
   title: 'Try it before you call',
-  lead: 'Send a request from a sample detailing shop’s website, then switch to the owner’s side and see it waiting in the lead desk. It takes about a minute, and nothing is sent.',
+  lead: 'Send a request as a customer, then switch to the owner’s side and see it waiting in the real lead desk, with a made-up business. It takes about a minute, and nothing you type leaves your browser.',
   linkLabel: 'Open the Demo Lab',
   href: '/demo-lab',
 };

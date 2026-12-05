@@ -1,5 +1,5 @@
 // The pin manifest records which commit of each EdgeDesk module the showroom shows.
-// It is the only module record this public repo keeps: built bundles stay in the ignored public/showroom/.
+// The built bundles in public/showroom/ are committed beside it (owner decision 2026-12-05). Module source is not.
 
 /** The modules in showroom order. `repo` is the folder name of the module's repository. */
 export const MODULES = [

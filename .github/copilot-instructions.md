@@ -24,7 +24,7 @@ Browsers run headless with the GPU off (`--disable-gpu`). Don't add headed runs.
 
 - `src/App.tsx` holds the routes: `/`, `/privacy`, `/terms`, `/quick-contact`, `/contact`, `/demo-lab`, `/showroom`, and a 404 page. All render inside `src/components/Layout.tsx`.
 - `src/components/CallRequestForm.tsx` ("Request a Call") and `src/components/IntakeForm.tsx` ("Free Business Intake") are the two lead forms. They open in a native `<dialog>` (`Modal.tsx`) or as the `/quick-contact` and `/contact` pages.
-- `src/pages/ShowroomPage.tsx` is the showroom. It frames demo builds of the EdgeDesk apps, pinned in `src/showroom/pins.json` and built by `tools/showroom/pin.mjs` into the ignored `public/showroom/` (see `docs/showroom.md`). Module code is never committed here. `src/pages/DemoLabPage.tsx` sends visitors to the Leads demo there.
+- `src/pages/ShowroomPage.tsx` is the showroom. It frames demo builds of the EdgeDesk apps, pinned in `src/showroom/pins.json` and built by `tools/showroom/pin.mjs` into `public/showroom/` (see `docs/showroom.md`). The built bundles are committed on purpose; module source is never committed here. `src/pages/DemoLabPage.tsx` sends visitors to the Leads demo there.
 - `public/samples/` holds the sample sites for fictional businesses. Each has its own visual style and does not use DESIGN.md's tokens.
 
 ## Design rules the tests enforce

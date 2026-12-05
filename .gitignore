@@ -26,6 +26,3 @@ dist
 .playwright-mcp/
 .impeccable/live/
 .impeccable/hook.cache.json
-
-# Built module demos from tools/showroom/pin.mjs. Module code never goes into this public repo.
-/public/showroom/

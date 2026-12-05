@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Builds the showroom's module demos from pinned commits into public/showroom/, which git ignores.
+// Builds the showroom's module demos from pinned commits into public/showroom/.
+// The built bundles are committed deliberately so the host serves them (owner decision 2026-12-05). Module source is not.
 //
 //   node tools/showroom/pin.mjs                    build the commits pinned in src/showroom/pins.json
 //   node tools/showroom/pin.mjs --update           first pin each module to the head of alpha/connected-local
@@ -34,11 +35,6 @@ function reposDir() {
   // The common git dir is the main checkout's .git, also when this runs in a worktree.
   const common = run('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], root).trim();
   return dirname(dirname(common));
-}
-
-function assertBundlesIgnored() {
-  const probe = spawnSync('git', ['check-ignore', '-q', `public/showroom/${STAMP_FILE}`], { cwd: root });
-  if (probe.status !== 0) throw new Error('public/showroom/ is not ignored by git. Ignore it before building: module bundles must never be committed.');
 }
 
 function contractVersion(repo, commit) {
@@ -79,7 +75,6 @@ function install(module, commit, dist) {
 }
 
 function main() {
-  assertBundlesIgnored();
   const repos = reposDir();
   const previous = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : null;
   if (!update && !previous) throw new Error('No pins yet. Run with --update to pin each module first.');

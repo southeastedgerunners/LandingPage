@@ -21,7 +21,7 @@ const chosen = only.length ? MUTATIONS.filter((m) => only.includes(m.id)) : MUTA
 
 mkdirSync(base, { recursive: true });
 const copy = mkdtempSync(join(base, 'landingpage-mutants-'));
-for (const entry of ['src', 'public', 'index.html', 'package.json', 'tsconfig.json', 'vite.config.ts']) {
+for (const entry of ['src', 'public', 'tools', 'index.html', 'package.json', 'tsconfig.json', 'vite.config.ts']) {
   cpSync(join(root, entry), join(copy, entry), { recursive: true });
 }
 symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'), 'dir');

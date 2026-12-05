@@ -13,6 +13,12 @@ const APP_TEST = 'src/App.test.tsx';
 const DEMO_PAGE_TEST = 'src/pages/DemoLabPage.test.tsx';
 const SAMPLES_TEST = 'src/sampleDates.test.mjs';
 const SAMPLE_LINKS_TEST = 'src/sampleLinks.test.mjs';
+const SHOWROOM = 'src/pages/ShowroomPage.tsx';
+const SHOWROOM_TEST = 'src/pages/ShowroomPage.test.tsx';
+const DEMOS = 'src/showroom/demos.ts';
+const MANIFEST = 'tools/showroom/manifest.mjs';
+const MANIFEST_TEST = 'tools/showroom/manifest.test.mjs';
+const HEADERS_TEST = 'tools/netlifyHeaders.test.mjs';
 const TERMS = 'src/pages/TermsPage.tsx';
 const TERMS_TEST = 'src/pages/TermsPage.test.tsx';
 const PRIVACY_TEST = 'src/pages/PrivacyPolicyPage.test.tsx';
@@ -233,6 +239,150 @@ export const MUTATIONS = [
     find: '<a href="/showroom">',
     replace: '<a href="/demo-lab">',
     tests: [SAMPLE_LINKS_TEST],
+  },
+  {
+    id: 'W3c',
+    rule: 'a demo is framed only when its stamp names the pinned commit',
+    file: DEMOS,
+    find: "return commit === demo.commit ? 'ready' : 'missing';",
+    replace: "return commit ? 'ready' : 'missing';",
+    tests: [SHOWROOM_TEST],
+  },
+  {
+    id: 'W3d',
+    rule: "the host's fallback page is not a demo",
+    file: DEMOS,
+    find: "  } catch {\n    return 'missing';\n  }",
+    replace: "  } catch {\n    return 'ready';\n  }",
+    tests: [SHOWROOM_TEST],
+  },
+  {
+    id: 'W3e',
+    rule: 'a phone gets a full-screen link, not a cramped frame',
+    file: SHOWROOM,
+    find: '{framed && <iframe',
+    replace: '{<iframe',
+    tests: [SHOWROOM_TEST],
+  },
+  {
+    id: 'W3f',
+    rule: 'every demo is labelled as fictional, word for word',
+    file: SHOWROOM,
+    find: "export const DEMO_LABEL = 'Fictional demo data. Nothing you type leaves your browser.';",
+    replace: "export const DEMO_LABEL = 'Fictional demo data.';",
+    tests: [SHOWROOM_TEST],
+  },
+  {
+    id: 'W3g',
+    rule: 'the version stamp names the pinned commit',
+    file: SHOWROOM,
+    find: '`Version ${demo.commit.slice(0, 7)}`',
+    replace: '`Version ${demo.commit.slice(0, 6)}`',
+    tests: [SHOWROOM_TEST],
+  },
+  {
+    id: 'W3h',
+    rule: 'the version stamp names the contract version',
+    file: SHOWROOM,
+    find: '    demo.contractVersion && `contract ${demo.contractVersion}`,\n',
+    replace: '',
+    tests: [SHOWROOM_TEST],
+  },
+  {
+    id: 'W3i',
+    rule: 'full screen opens the demo itself',
+    file: SHOWROOM,
+    find: 'href={demo.path} target="_blank"',
+    replace: 'href="/showroom" target="_blank"',
+    tests: [SHOWROOM_TEST],
+  },
+  {
+    id: 'W3j',
+    rule: "a missing demo's placeholder offers the contact form",
+    file: SHOWROOM,
+    find: '<Link className="inline-link" to="/contact">Tell us about your business</Link>',
+    replace: '<Link className="inline-link" to="/">Tell us about your business</Link>',
+    tests: [SHOWROOM_TEST],
+  },
+  {
+    id: 'W3k',
+    rule: 'the showroom links to the intake form',
+    file: SHOWROOM,
+    find: '<Link className="inline-link" to="/contact">\n              fill out the intake form',
+    replace: '<Link className="inline-link" to="/quick-contact">\n              fill out the intake form',
+    tests: [SHOWROOM_TEST],
+  },
+  {
+    id: 'W3l',
+    rule: 'the build date reads as the calendar date in the manifest',
+    file: DEMOS,
+    find: 'new Date(year, month - 1, day)',
+    replace: 'new Date(Date.UTC(year, month - 1, day) - 864e5)',
+    tests: [SHOWROOM_TEST],
+  },
+  {
+    id: 'W3p1',
+    rule: 'the same pins built again keep the manifest',
+    file: MANIFEST,
+    find: 'builtOn: unchanged ? old.builtOn : today',
+    replace: 'builtOn: today',
+    tests: [MANIFEST_TEST],
+  },
+  {
+    id: 'W3p2',
+    rule: 'a module whose commit moves is dated again',
+    file: MANIFEST,
+    find: 'old.commit === commit && ',
+    replace: '',
+    tests: [MANIFEST_TEST],
+  },
+  {
+    id: 'W3p3',
+    rule: 'a module whose contract changes is dated again',
+    file: MANIFEST,
+    find: ' && old.contractVersion === contractVersion',
+    replace: '',
+    tests: [MANIFEST_TEST],
+  },
+  {
+    id: 'W3p4',
+    rule: 'a quoted declaration is not a contract version',
+    file: MANIFEST,
+    find: 'const CONTRACT_LINE = /^export',
+    replace: 'const CONTRACT_LINE = /export',
+    tests: [MANIFEST_TEST],
+  },
+  {
+    id: 'W3p5',
+    rule: 'two different contract versions are refused',
+    file: MANIFEST,
+    find: 'if (versions.size > 1) throw',
+    replace: 'if (false) throw',
+    tests: [MANIFEST_TEST],
+  },
+  {
+    id: 'W3p6',
+    rule: 'a module without a contract has none',
+    file: MANIFEST,
+    find: 'return versions.size ? [...versions][0] : null;',
+    replace: "return versions.size ? [...versions][0] : '1.0.0';",
+    tests: [MANIFEST_TEST],
+  },
+  {
+    id: 'W3h1',
+    rule: 'only this site may frame the demos',
+    file: 'public/_headers',
+    find: "frame-ancestors 'self'",
+    replace: 'frame-ancestors *',
+    tests: [HEADERS_TEST],
+  },
+  {
+    id: 'W3h2',
+    rule: 'a header rule ending in * covers every path under it',
+    file: 'tools/netlifyHeaders.mjs',
+    find: 'path.startsWith(pattern.slice(0, -1))',
+    replace: 'path === pattern',
+    tests: [HEADERS_TEST],
   },
   {
     id: 'Q1a',

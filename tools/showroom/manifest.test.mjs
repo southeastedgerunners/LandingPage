@@ -15,7 +15,11 @@ describe('contract version of a pinned commit', () => {
 
   it('ignores a line that only quotes the declaration', () => {
     const quoted = `  ['check', "export const CONTRACT_VERSION = '1.0.0';"],\nexport const CONTRACT_VERSION = '1.1.0';\n`;
-    expect(contractVersionFrom(quoted)).toBe('1.1.0');
+    let version;
+    expect(() => {
+      version = contractVersionFrom(quoted);
+    }).not.toThrow();
+    expect(version).toBe('1.1.0');
   });
 
   it('refuses two different declared versions', () => {

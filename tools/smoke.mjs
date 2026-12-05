@@ -3,7 +3,7 @@
 // Run `npm run smoke` (builds first). Always headless with the GPU off.
 // Viewports are emulated in Chromium; this is not a real phone, Safari or Firefox.
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -94,11 +94,6 @@ async function newPage(browser, width, height = 800) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   return { page, context, errors };
-}
-
-/** Gives the page up to 5 s to reach a state, then moves on, so a page that never gets there fails a check, not a wait. */
-async function settle(page, reached) {
-  await page.waitForFunction(reached, null, { timeout: 5000 }).catch(() => {});
 }
 
 const activeLabel = (page) => page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
@@ -241,6 +236,128 @@ async function sampleDateChecks(browser) {
   await context.close();
 }
 
+const PINS = JSON.parse(readFileSync(join(root, 'src/showroom/pins.json'), 'utf8')).modules;
+
+/** Whether dist/ holds the pinned build of every demo, as tools/showroom/pin.mjs leaves it before a build. */
+function demosBuilt() {
+  return PINS.every((pin) => {
+    try {
+      return JSON.parse(readFileSync(join(root, 'dist/showroom', pin.id, 'showroom-build.json'), 'utf8')).commit === pin.commit;
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** Answers every demo path with the site's fallback page, as Netlify does where no demos were built. */
+async function hideDemos(page) {
+  const fallback = readFileSync(join(root, 'dist/index.html'), 'utf8');
+  await page.route(/\/showroom\/[a-z]+\//, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: fallback }));
+}
+
+/** The showroom at one width, with the pinned demos either served or missing. */
+async function showroomChecks(browser, width, built) {
+  const tag = `${width}px, ${built ? 'demos built' : 'no demos built'}`;
+  const { page, context, errors } = await newPage(browser, width);
+  // Built demos are hidden the way a host without them answers. Without built demos, the preview itself answers.
+  if (!built && demosBuilt()) await hideDemos(page);
+  await page.goto(`${origin}/showroom`);
+  await page.waitForFunction((count) => document.querySelectorAll('.showroom__stage, .showroom__missing').length === count, PINS.length);
+
+  const sections = await page.evaluate(() => [...document.querySelectorAll('.showroom__demo')].map((section) => ({
+    title: section.querySelector('h2').textContent,
+    label: section.querySelector('.showroom__label')?.textContent,
+    stamp: section.querySelector('.showroom__stamp')?.textContent ?? '',
+    frame: section.querySelector('iframe')?.getAttribute('src') ?? null,
+    open: section.querySelector('.showroom__stage a')?.getAttribute('href') ?? null,
+    missing: section.querySelector('.showroom__missing a[href="/contact"]') !== null,
+  })));
+  check(JSON.stringify(sections.map((s) => s.title)) === JSON.stringify(PINS.map((pin) => pin.product)), `${tag}: the showroom shows each pinned demo in order`,
+    sections.map((s) => s.title).join(', '));
+  check(sections.every((s) => s.label === 'Fictional demo data. Nothing you type leaves your browser.'), `${tag}: every demo is labelled fictional`);
+  check(sections.every((s, i) => s.stamp.startsWith(`Version ${PINS[i].commit.slice(0, 7)}`)), `${tag}: every demo shows its pinned version`,
+    sections.map((s) => s.stamp).join(' | '));
+  if (!built) {
+    check(sections.every((s) => s.missing && s.frame === null && s.open === null), `${tag}: every demo shows the placeholder with the contact link, no frame`);
+  } else if (width >= 901) {
+    check(sections.every((s, i) => s.frame === `/showroom/${PINS[i].id}/` && s.open === s.frame), `${tag}: every demo is framed, with a full-screen link`);
+  } else {
+    check(sections.every((s, i) => s.frame === null && s.open === `/showroom/${PINS[i].id}/`), `${tag}: no cramped frames; each demo opens full screen`);
+  }
+  const sideways = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  check(!sideways, `${tag}: the page doesn't scroll sideways`);
+  check(await page.locator('.closing a[href="/contact"]').count() === 1, `${tag}: the showroom links to the contact form`);
+  check(errors.length === 0, `${tag}: no page errors`, errors.join('; '));
+  await context.close();
+}
+
+/** Inside each frame: the module's own content policy still applies, the demo stays in its folder and asks nothing of anyone else. */
+async function framedDemoChecks(browser) {
+  const { page, context } = await newPage(browser, 1280);
+  const requests = [];
+  page.on('request', (request) => requests.push(request));
+  await page.goto(`${origin}/showroom`);
+  for (const pin of PINS) {
+    const tag = `1280px, ${pin.product} in its frame`;
+    const home = `${origin}/showroom/${pin.id}/`;
+    await page.locator(`#${pin.id} iframe`).scrollIntoViewIfNeeded();
+    const frame = await (await page.locator(`#${pin.id} iframe`).elementHandle()).contentFrame();
+    await frame.waitForLoadState('load');
+    await frame.waitForFunction(() => document.querySelector('#root')?.children.length > 0, null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(300);
+
+    const policy = await frame.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content ?? '');
+    const refused = await frame.evaluate(() => new Promise((done) => {
+      document.addEventListener('securitypolicyviolation', (event) => done(event.effectiveDirective), { once: true });
+      fetch('/').catch(() => {});
+      setTimeout(() => done('nothing refused'), 2000);
+    }));
+    check(policy.includes("connect-src 'none'") && refused === 'connect-src', `${tag}: its content policy still refuses network requests`,
+      `policy has connect-src 'none': ${policy.includes("connect-src 'none'")}; a fetch from the frame: ${refused}`);
+
+    const elsewhere = requests.filter((request) => request.frame() === frame && !request.url().startsWith(home)).map((request) => request.url().replace(origin, ''));
+    check(elsewhere.length === 0, `${tag}: it loads nothing outside ${home.replace(origin, '')}`, [...new Set(elsewhere)].slice(0, 3).join(', '));
+
+    const at = frame.url().replace(origin, '');
+    const text = await frame.evaluate(() => document.body.innerText);
+    check(frame.url().startsWith(home) && !/nothing here|not found|couldn.t find/i.test(text), `${tag}: it runs under ${home.replace(origin, '')} and shows its own start screen`,
+      `frame at ${at}${/nothing here|not found|couldn.t find/i.test(text) ? ', showing its not-found screen' : ''}`);
+  }
+  await context.close();
+}
+
+/** Only this site may frame a demo. Holds with or without built demos, since it is a header on every path under /showroom/. */
+async function framingChecks(browser) {
+  const { page, context } = await newPage(browser, 1280);
+  const frameFrom = async (url) => {
+    await page.goto(url);
+    return page.evaluate((src) => new Promise((done) => {
+      const frame = document.createElement('iframe');
+      frame.addEventListener('load', () => {
+        try {
+          done(frame.contentWindow.location.href);
+        } catch {
+          done('cross-origin');
+        }
+      }, { once: true });
+      frame.src = src;
+      document.body.append(frame);
+      setTimeout(() => done('no load'), 4000);
+    }), `${origin}/showroom/leads/`);
+  };
+  await page.route('http://elsewhere.test/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>elsewhere</title><body></body>' }));
+  const response = await page.request.get(`${origin}/showroom/leads/`);
+  const headers = response.headers();
+  check(headers['content-security-policy'] === "frame-ancestors 'self'" && headers['x-frame-options'] === 'SAMEORIGIN',
+    '/showroom/leads/ is served with frame-ancestors \'self\' and SAMEORIGIN', JSON.stringify([headers['content-security-policy'], headers['x-frame-options']]));
+  const own = await frameFrom(`${origin}/`);
+  check(own === `${origin}/showroom/leads/`, 'this site can frame a demo', own);
+  await frameFrom('http://elsewhere.test/');
+  const blocked = page.frames().find((frame) => frame !== page.mainFrame());
+  check(blocked && !blocked.url().startsWith(origin), 'another site cannot frame a demo', blocked?.url());
+  await context.close();
+}
+
 const server = await startPreview();
 const browser = await chromium.launch({ headless: true, executablePath: headlessShell(), args: ['--disable-gpu'] });
 try {
@@ -249,6 +366,14 @@ try {
   await group('sample date checks ran', () => sampleDateChecks(browser));
   await group('no-cookie checks ran', () => noCookiesOrThirdPartiesChecks(browser));
   await group('1280px: tab order check ran', () => desktopTabOrder(browser));
+  await group('framing checks ran', () => framingChecks(browser));
+  for (const width of [390, 1280]) await group(`${width}px: showroom checks without demos ran`, () => showroomChecks(browser, width, false));
+  if (demosBuilt()) {
+    for (const width of [390, 1280]) await group(`${width}px: showroom checks with demos ran`, () => showroomChecks(browser, width, true));
+    await group('1280px: framed demo checks ran', () => framedDemoChecks(browser));
+  } else {
+    console.log('note: no pinned demos in dist/showroom, so the checks with demos did not run. Run node tools/showroom/pin.mjs, then build.');
+  }
 } finally {
   await browser.close();
   server.kill();

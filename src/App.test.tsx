@@ -177,6 +177,6 @@ describe('site navigation', () => {
     renderAt('/');
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Demo Lab' }));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Try the software before you talk to us.');
-    expect(screen.getByRole('form', { name: /quote request \(practice\)/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open the Leads demo' }).getAttribute('href')).toBe('/showroom#leads');
   });
 });

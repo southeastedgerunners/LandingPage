@@ -251,16 +251,14 @@ Small, firm corners. 2px checkboxes, 4px small controls and error boxes, 6px but
 - The worked example's thread carries on through the page. The three process steps reuse it, vertical on phones and running along the top from 721px, with an orange marker on step 1, blue on step 2 and the larger pink marker on step 3. The closing panel ends the thread with the same pink square above its heading. The closing panel has no colored edge.
 
 ### Demo Lab
-- `/demo-lab` shows two worlds side by side, and the contrast is the point.
-  - **The customer's view** is Blackbriar Detail Co.'s website, in Blackbriar's own look. It has warm ivory paper, ink, deep racing green actions and brass prices. The wordmark is Archivo at 125% width, and the inputs have firm 2px corners. It sits in a thin browser frame with a `.example` address, and it sets `color-scheme: light` so native controls draw light.
-  - **The owner's view** is a lead desk in this site's own foundations, labelled **Simulated**.
-- **Demo helpers.** The **Fill with sample details** button is a dashed blue chip, so it reads as part of the demo, not of Blackbriar's form. The "What just happened" panel is Graphite inside the ivory site, for the same reason.
-- **The accent grammar carries into the desk.** Status markers are orange for New (it waits on the owner), blue for Contacted and Quoted, pink for Booked, and Ash for Lost. The lead's history reuses the thread with square markers. A request that just arrived slides in with a short blue wash, and reduced motion skips it.
-- **Layout.**
-  - Below 1024px the two views are tabs. After sending, a **See the owner's view** button moves focus to the new lead.
-  - From 1024px the views sit side by side, and the customer's view stays pinned in place while the owner's side scrolls.
-  - Each panel lays itself out with container queries, so it adapts to its own width rather than the screen's.
-- **Tokens.** Blackbriar's colors are the `--bb-*` tokens in `src/index.css`. `src/palette.test.mjs` checks their contrast.
+- `/demo-lab` introduces the lead desk and sends visitors to the real Leads demo in the showroom (`/showroom#leads`) with one primary button. It has no demo of its own.
+- A Wash notice labels the demo as fictional. "What's real here" sets out the idea, the software and what else to try, in three columns from 721px.
+
+### Showroom
+- `/showroom` frames demo builds of EdgeDesk.Leads, Booking and Barber in the order of the pin manifest. Each demo is a section under a Hairline with the product name, a plain caption, the label "Fictional demo data. Nothing you type leaves your browser." in a Wash notice, and an Ash version stamp (commit, contract version, build date).
+- From 901px the demo sits in a frame as wide as the column and up to 85vh tall, with a 1px Hairline and 10px corners. An "Open full screen" link sits above it on the right. Below 901px there is no frame. A primary button opens the demo on its own, full width below 561px.
+- A demo whose build isn't installed shows a quiet Hairline box that says so, with a link to the intake form. The page never shows an empty or broken frame.
+- The closing panel is the homepage's, with the call action and a link to the intake form.
 
 ### Sample sites index
 - The static `/samples/` index uses the same foundations (Graphite, Raised Charcoal, Chalk, Ash, Hairline, blue, pink, Archivo, the logo lockup and the primary button) through its own small stylesheet, `public/samples/style.css`. Preview names turn blue on hover and focus, and its closing panel holds the call action.

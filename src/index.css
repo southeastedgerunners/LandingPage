@@ -72,16 +72,6 @@
   --color-accent-warm: #ff6500;
   --color-error: #ff5c5c;
 
-  /* ── Blackbriar Detail Co., the made-up business in the Demo Lab and /samples/detail-1/ ──
-     Its own look, so the demo reads as a customer's website and not as this studio. */
-  --bb-paper: #f2eee7;
-  --bb-ink: #16181b;
-  --bb-muted: #595d63;
-  --bb-green: #1e3a2f;
-  --bb-brass: #7d5f2c;
-  --bb-error: #a3261c;
-  --bb-field-border: #76797e;
-
   /* ── Roles derived from the palette ── */
   --color-on-accent: var(--color-background);
   --color-border: rgba(255, 255, 255, 0.08);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Headless browser checks on the built site: phone menu, intake sheet, broken demo state, sample dates.
+// Headless browser checks on the built site: phone menu, intake sheet, sample dates, showroom.
 // Run `npm run smoke` (builds first). Always headless with the GPU off.
 // Viewports are emulated in Chromium; this is not a real phone, Safari or Firefox.
 import { spawn } from 'node:child_process';
@@ -194,82 +194,10 @@ async function intakeSheetChecks(browser, width) {
   await context.close();
 }
 
-/** A tab whose saved demo is broken, and a browser where the demo itself can't run, both keep the site. */
-async function brokenDemoChecks(browser) {
-  const { page, context, errors } = await newPage(browser, 390);
-  await page.goto(`${origin}/`);
-  await page.evaluate(() => sessionStorage.setItem('edgerunners-demo-lab', '{"version":1,"leads":[null]}'));
-  await page.goto(`${origin}/demo-lab`);
-  await settle(page, () => document.body.textContent.includes('Dana Whitt'));
-  const ownerTab = page.getByRole('tab', { name: /Owner/ });
-  if (await ownerTab.count()) await ownerTab.click();
-  const seeded = await page.getByText('Dana Whitt').first().isVisible();
-  const headings = await page.getByRole('heading', { level: 1 }).allTextContents();
-  check(seeded && headings[0] === 'Try the software before you talk to us.',
-    '390px: a saved demo of {"version":1,"leads":[null]} loads the sample leads, not a blank page',
-    `sample lead visible: ${seeded}, h1: ${JSON.stringify(headings)}`);
-  check(errors.length === 0, '390px: no page errors with the broken saved demo', errors.join('; '));
-  await context.close();
-
-  // Over plain http on a LAN address, crypto.randomUUID is missing; the demo can't render there.
-  const broken = await newPage(browser, 390);
-  await broken.page.addInitScript(() => { delete Crypto.prototype.randomUUID; });
-  await broken.page.goto(`${origin}/demo-lab`);
-  await settle(broken.page, () => document.body.textContent.includes('demo stopped working'));
-  const fallback = await broken.page.getByRole('alert').filter({ hasText: 'demo stopped working' }).isVisible();
-  const startOver = await broken.page.getByRole('button', { name: 'Start over' }).isVisible();
-  const header = await broken.page.getByRole('button', { name: 'Menu' }).isVisible();
-  check(fallback && startOver && header, '390px: a demo that fails to render shows Start over and keeps the rest of the site',
-    `alert: ${fallback}, Start over: ${startOver}, header: ${header}`);
-  await broken.context.close();
-}
-
-/** Elements inside the Demo Lab whose box runs past the demo's right edge or the screen's. */
-function overflowingDemo(page) {
-  return page.evaluate(() => {
-    const lab = document.querySelector('.lab');
-    const edge = Math.min(lab.getBoundingClientRect().right, document.documentElement.clientWidth) + 1;
-    const wide = [...lab.querySelectorAll('*')].filter((el) => el.getBoundingClientRect().right > edge);
-    return {
-      pageScrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      wide: wide.map((el) => `${el.tagName.toLowerCase()}.${el.className} ${Math.round(el.getBoundingClientRect().right - edge)}px`),
-    };
-  });
-}
-
-/** One unbroken word in every field the demo shows back, at the longest length each field accepts. */
-async function longWordChecks(browser) {
-  const { page, context, errors } = await newPage(browser, 390);
-  await page.goto(`${origin}/demo-lab`);
-  const form = page.getByRole('form', { name: /Blackbriar quote request/ });
-  await form.getByLabel('Name', { exact: true }).fill('W'.repeat(120));
-  await form.getByLabel('Mobile number').fill('6065550142');
-  await form.getByLabel(/^Email/).fill(`${'e'.repeat(120)}@example.com`);
-  await form.getByLabel('Vehicle').fill('V'.repeat(120));
-  await form.locator('.bb__choice').first().click();
-  await form.getByLabel(/^Anything we should know/).fill('M'.repeat(2000));
-  await form.getByRole('button', { name: 'Request a quote' }).click();
-  await settle(page, () => document.body.textContent.includes('We have your request'));
-  const thanks = await overflowingDemo(page);
-  check(!thanks.pageScrolls && thanks.wide.length === 0, '390px: long unbroken words stay inside the Demo Lab on the thank-you screen',
-    thanks.wide.slice(0, 3).join(', ') || (thanks.pageScrolls ? 'page scrolls sideways' : ''));
-
-  // Dispatched clicks: on a page that overflows, Playwright's click waits out its timeout and the desk check never runs.
-  await page.getByRole('button', { name: 'See the owner’s view' }).dispatchEvent('click');
-  await page.getByLabel('Add a note').fill('N'.repeat(1000));
-  await page.getByRole('button', { name: 'Save note' }).dispatchEvent('click');
-  await settle(page, () => document.body.textContent.includes('N'.repeat(1000)));
-  const desk = await overflowingDemo(page);
-  check(!desk.pageScrolls && desk.wide.length === 0, '390px: long unbroken words stay inside the owner desk',
-    desk.wide.slice(0, 3).join(', ') || (desk.pageScrolls ? 'page scrolls sideways' : ''));
-  check(errors.length === 0, '390px: no page errors with long words in the Demo Lab', errors.join('; '));
-  await context.close();
-}
-
 /** The Privacy Policy says the site sets no cookies and loads no tracking: every page and sample, checked in one browser. */
 async function noCookiesOrThirdPartiesChecks(browser) {
   const samples = readdirSync(join(root, 'public/samples')).filter((name) => existsSync(join(root, 'public/samples', name, 'index.html')));
-  const paths = ['/', '/privacy', '/terms', '/contact', '/quick-contact', '/demo-lab', '/samples/', ...samples.map((name) => `/samples/${name}/`)];
+  const paths = ['/', '/privacy', '/terms', '/contact', '/quick-contact', '/demo-lab', '/showroom', '/samples/', ...samples.map((name) => `/samples/${name}/`)];
   const { page, context } = await newPage(browser, 1280);
   const offOrigin = new Set();
   page.on('request', (request) => {
@@ -318,8 +246,6 @@ const browser = await chromium.launch({ headless: true, executablePath: headless
 try {
   for (const width of PHONE_WIDTHS) await group(`${width}px: menu checks ran`, () => menuChecks(browser, width));
   for (const width of [320, 390]) await group(`${width}px: intake sheet checks ran`, () => intakeSheetChecks(browser, width));
-  await group('broken demo checks ran', () => brokenDemoChecks(browser));
-  await group('390px: Demo Lab long-word checks ran', () => longWordChecks(browser));
   await group('sample date checks ran', () => sampleDateChecks(browser));
   await group('no-cookie checks ran', () => noCookiesOrThirdPartiesChecks(browser));
   await group('1280px: tab order check ran', () => desktopTabOrder(browser));

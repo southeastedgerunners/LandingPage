@@ -10,8 +10,6 @@ const CONTEXT_TEST = 'src/components/CallRequestContext.test.tsx';
 const HOME_TEST = 'src/pages/HomePage.test.tsx';
 const LAYOUT = 'src/components/Layout.tsx';
 const APP_TEST = 'src/App.test.tsx';
-const GATEWAY = 'src/demo-lab/gateway.ts';
-const GATEWAY_TEST = 'src/demo-lab/gateway.test.ts';
 const DEMO_PAGE_TEST = 'src/pages/DemoLabPage.test.tsx';
 const SAMPLES_TEST = 'src/sampleDates.test.mjs';
 const TERMS = 'src/pages/TermsPage.tsx';
@@ -148,14 +146,6 @@ export const MUTATIONS = [
     tests: [LIMITS_TEST],
   },
   {
-    id: 'L3',
-    rule: 'the Demo Lab owner note has a length limit',
-    file: 'src/demo-lab/OwnerDesk.tsx',
-    find: ' maxLength={MAX_LENGTH.note}',
-    replace: '',
-    tests: [LIMITS_TEST],
-  },
-  {
     id: 'Q5a',
     rule: 'closing a dialog after a send gives the next opening a fresh form',
     file: DIALOG,
@@ -212,27 +202,19 @@ export const MUTATIONS = [
     tests: [APP_TEST],
   },
   {
-    id: 'Q3a',
-    rule: 'a saved demo is checked lead by lead before it is trusted',
-    file: GATEWAY,
-    find: '!saved.leads.every(isLead)',
-    replace: 'false',
-    tests: [GATEWAY_TEST, DEMO_PAGE_TEST],
-  },
-  {
-    id: 'Q3b',
-    rule: 'saved times must be readable dates',
-    file: GATEWAY,
-    find: 'const isTime = (v: unknown) => isText(v) && !Number.isNaN(Date.parse(v));',
-    replace: 'const isTime = (v: unknown) => isText(v);',
-    tests: [GATEWAY_TEST],
-  },
-  {
-    id: 'Q3c',
-    rule: "the demo's Start over forgets the saved demo",
+    id: 'W3a',
+    rule: "the Demo Lab's call to action opens the Leads demo in the showroom",
     file: 'src/pages/DemoLabPage.tsx',
-    find: '                  clearSavedDemo();\n',
-    replace: '',
+    find: 'to="/showroom#leads"',
+    replace: 'to="/showroom"',
+    tests: [DEMO_PAGE_TEST, APP_TEST],
+  },
+  {
+    id: 'W3b',
+    rule: 'the Demo Lab says nothing typed leaves the browser',
+    file: 'src/pages/DemoLabPage.tsx',
+    find: ' Fictional demo data. Nothing you type leaves your browser.',
+    replace: ' Fictional demo data.',
     tests: [DEMO_PAGE_TEST],
   },
   {
@@ -241,7 +223,7 @@ export const MUTATIONS = [
     file: 'src/components/ErrorBoundary.tsx',
     find: 'return { failed: true };',
     replace: 'return { failed: false };',
-    tests: [APP_TEST, DEMO_PAGE_TEST],
+    tests: [APP_TEST],
   },
   {
     id: 'Q1b',
@@ -346,14 +328,6 @@ export const MUTATIONS = [
     find: "    if (result === 'sent') {\n      onSent?.();\n",
     replace: "    onSent?.();\n    if (result === 'sent') {\n",
     tests: [HOME_TEST],
-  },
-  {
-    id: 'Q7',
-    rule: 'an owner change is stamped with the time of the click',
-    file: 'src/demo-lab/OwnerDesk.tsx',
-    find: 'const at = () => new Date().toISOString();',
-    replace: 'const at = () => now.toISOString();',
-    tests: ['src/demo-lab/InquiryDemo.test.tsx'],
   },
   {
     id: 'S1a',

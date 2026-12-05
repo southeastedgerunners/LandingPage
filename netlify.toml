@@ -6,8 +6,4 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# SPA fallback — all non-asset routes serve index.html
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+# The rewrites, including the SPA fallback, are in public/_redirects, so `vite preview` can follow the same rules.

@@ -1,0 +1,10 @@
+# Netlify applies the first rule that matches, and only to a path that no file answers.
+# `vite preview` follows these rules too (vite.config.ts).
+
+# Each demo routes in the browser, so a reload or a deep link inside one must get that demo's page.
+/showroom/leads/*    /showroom/leads/index.html    200
+/showroom/booking/*  /showroom/booking/index.html  200
+/showroom/barber/*   /showroom/barber/index.html   200
+
+# Every other path that isn't a file is a page of this site.
+/*  /index.html  200

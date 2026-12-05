@@ -16,8 +16,12 @@ export function parseHeaders(text) {
   return rules;
 }
 
-/** The headers sent for a path. A pattern ending in `*` covers everything under it. */
+/** Whether a Netlify path pattern covers a path. A pattern ending in `*` covers everything under it. */
+export function pathMatches(pattern, path) {
+  return pattern.endsWith('*') ? path.startsWith(pattern.slice(0, -1)) : path === pattern;
+}
+
+/** The headers sent for a path: those of every rule that covers it. */
 export function headersFor(rules, path) {
-  const matches = ({ pattern }) => (pattern.endsWith('*') ? path.startsWith(pattern.slice(0, -1)) : path === pattern);
-  return Object.assign({}, ...rules.filter(matches).map((rule) => rule.headers));
+  return Object.assign({}, ...rules.filter((rule) => pathMatches(rule.pattern, path)).map((rule) => rule.headers));
 }

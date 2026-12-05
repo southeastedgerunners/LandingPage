@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Breaks one rule at a time in a disposable copy of the repo and runs the tests that should
 // notice. Usage: node tools/mutation-check.mjs [--dir <scratch dir>] [id ...]
+// A mutation names either vitest files (`tests`) or a group of smoke checks (`smoke`). Smoke
+// mutations build the copy once, with whatever demos public/showroom/ holds, and run
+// tools/smoke.mjs on port MUTATION_SMOKE_PORT (4512 by default).
 //
 // caught   the named tests ran and at least one assertion failed
 // survived every named test passed, so nothing guards that rule
@@ -18,6 +21,7 @@ const dirFlag = args.indexOf('--dir');
 const base = dirFlag >= 0 ? resolve(args[dirFlag + 1]) : tmpdir();
 const only = args.filter((arg, i) => !(i === dirFlag || i === dirFlag + 1));
 const chosen = only.length ? MUTATIONS.filter((m) => only.includes(m.id)) : MUTATIONS;
+const smokePort = process.env.MUTATION_SMOKE_PORT ?? '4512';
 
 mkdirSync(base, { recursive: true });
 const copy = mkdtempSync(join(base, 'landingpage-mutants-'));
@@ -61,6 +65,36 @@ function classify({ exit, results }) {
   };
 }
 
+function runSmoke(word) {
+  const report = join(copy, 'smoke-report.json');
+  rmSync(report, { force: true });
+  spawnSync(process.execPath, [join(copy, 'tools/smoke.mjs'), word], {
+    cwd: copy,
+    encoding: 'utf8',
+    env: { ...process.env, SMOKE_PORT: smokePort, SMOKE_REPORT: report },
+  });
+  return existsSync(report) ? JSON.parse(readFileSync(report, 'utf8')) : null;
+}
+
+// A failed smoke check is a catch. A check group that threw is a crash, as is a run with no report.
+function classifySmoke(report) {
+  if (!report) return { verdict: 'invalid', why: 'no smoke report' };
+  const asserted = report.failures.filter((failure) => !failure.crashed);
+  if (asserted.length) {
+    const crashed = report.failures.length - asserted.length;
+    return { verdict: 'caught', why: `${asserted.length} checks failed${crashed ? `, ${crashed} groups crashed` : ''}; first: "${asserted[0].label}"` };
+  }
+  if (report.failures.length) return { verdict: 'invalid', why: `only crashes; first: "${report.failures[0].label}"` };
+  if (report.passed === 0) return { verdict: 'invalid', why: 'no smoke checks ran' };
+  return { verdict: 'survived', why: `${report.passed} checks passed` };
+}
+
+const smokeWords = [...new Set(chosen.filter((m) => m.smoke).map((m) => m.smoke))];
+if (smokeWords.length) {
+  const build = spawnSync('npm', ['run', 'build'], { cwd: copy, encoding: 'utf8' });
+  if (build.status !== 0) throw new Error(`the copy didn't build:\n${build.stdout}${build.stderr}`);
+}
+
 const tally = { caught: 0, survived: 0, invalid: 0 };
 for (const mutation of chosen) {
   const file = join(copy, mutation.file);
@@ -72,7 +106,7 @@ for (const mutation of chosen) {
   } else {
     writeFileSync(file, original.replace(mutation.find, mutation.replace));
     try {
-      outcome = classify(runTests(mutation.tests));
+      outcome = mutation.smoke ? classifySmoke(runSmoke(mutation.smoke)) : classify(runTests(mutation.tests));
     } finally {
       writeFileSync(file, original);
     }
@@ -81,7 +115,8 @@ for (const mutation of chosen) {
   console.log(`${outcome.verdict.padEnd(8)} ${mutation.id.padEnd(4)} ${mutation.rule}\n         ${outcome.why}`);
 }
 
-const clean = classify(runTests(['src']));
-console.log(`\nrestored copy: ${clean.verdict === 'survived' ? 'all tests pass' : `NOT CLEAN (${clean.why})`}`);
+const clean = [classify(runTests(['src', 'tools'])), ...smokeWords.map((word) => classifySmoke(runSmoke(word)))];
+const dirty = clean.find((outcome) => outcome.verdict !== 'survived');
+console.log(`\nrestored copy: ${dirty ? `NOT CLEAN (${dirty.why})` : `all tests pass${smokeWords.length ? `, and the smoke checks for "${smokeWords.join('", "')}"` : ''}`}`);
 console.log(`${chosen.length} mutations: ${tally.caught} caught, ${tally.survived} survived, ${tally.invalid} invalid`);
-process.exitCode = tally.caught === chosen.length && clean.verdict === 'survived' ? 0 : 1;
+process.exitCode = tally.caught === chosen.length && !dirty ? 0 : 1;

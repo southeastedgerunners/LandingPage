@@ -19,6 +19,11 @@ const DEMOS = 'src/showroom/demos.ts';
 const MANIFEST = 'tools/showroom/manifest.mjs';
 const MANIFEST_TEST = 'tools/showroom/manifest.test.mjs';
 const HEADERS_TEST = 'tools/netlifyHeaders.test.mjs';
+const REDIRECTS = 'public/_redirects';
+const REDIRECTS_TEST = 'tools/netlifyRedirects.test.mjs';
+// The smoke checks that reload and deep-link each demo, full screen and framed.
+const RELOAD_SMOKE = 'reload';
+const LEADS_RULE = '/showroom/leads/*    /showroom/leads/index.html    200\n';
 const TERMS = 'src/pages/TermsPage.tsx';
 const TERMS_TEST = 'src/pages/TermsPage.test.tsx';
 const PRIVACY_TEST = 'src/pages/PrivacyPolicyPage.test.tsx';
@@ -383,6 +388,78 @@ export const MUTATIONS = [
     find: 'path.startsWith(pattern.slice(0, -1))',
     replace: 'path === pattern',
     tests: [HEADERS_TEST],
+  },
+  {
+    id: 'W3r1',
+    rule: 'a deep address inside the Leads demo gets the Leads page',
+    file: REDIRECTS,
+    find: LEADS_RULE,
+    replace: '',
+    tests: [REDIRECTS_TEST],
+  },
+  {
+    id: 'W3r2',
+    rule: "the demo rewrites come before the site's catch-all",
+    file: REDIRECTS,
+    find: LEADS_RULE,
+    replace: `/*  /index.html  200\n${LEADS_RULE}`,
+    tests: [REDIRECTS_TEST],
+  },
+  {
+    id: 'W3r3',
+    rule: "a deep address inside the Booking demo gets the Booking page, not the site's",
+    file: REDIRECTS,
+    find: '/showroom/booking/*  /showroom/booking/index.html  200',
+    replace: '/showroom/booking/*  /index.html  200',
+    tests: [REDIRECTS_TEST],
+  },
+  {
+    id: 'W3r4',
+    rule: 'the first rule that matches wins',
+    file: 'tools/netlifyRedirects.mjs',
+    find: 'rules.find((rule)',
+    replace: 'rules.findLast((rule)',
+    tests: [REDIRECTS_TEST],
+  },
+  {
+    id: 'W3r5',
+    rule: 'a rewrite keeps its 200, so the address stays the deep one',
+    file: 'tools/netlifyRedirects.mjs',
+    find: 'status: Number(status)',
+    replace: 'status: 301',
+    tests: [REDIRECTS_TEST],
+  },
+  {
+    id: 'W3s1',
+    rule: 'Leads survives a reload and a deep link (smoke)',
+    file: REDIRECTS,
+    find: LEADS_RULE,
+    replace: '',
+    smoke: RELOAD_SMOKE,
+  },
+  {
+    id: 'W3s2',
+    rule: "the demo rewrites come before the site's catch-all (smoke)",
+    file: REDIRECTS,
+    find: LEADS_RULE,
+    replace: `/*  /index.html  200\n${LEADS_RULE}`,
+    smoke: RELOAD_SMOKE,
+  },
+  {
+    id: 'W3s3',
+    rule: 'vite preview follows public/_redirects (smoke)',
+    file: 'vite.config.ts',
+    find: 'if (rule) req.url =',
+    replace: 'if (false) req.url =',
+    smoke: RELOAD_SMOKE,
+  },
+  {
+    id: 'W3s4',
+    rule: 'a real file is served before any rewrite (smoke)',
+    file: 'vite.config.ts',
+    find: 'servesFile(outDir, url.pathname) ? null : ',
+    replace: '',
+    smoke: RELOAD_SMOKE,
   },
   {
     id: 'Q1a',

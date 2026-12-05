@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Headless browser checks on the built site: phone menu, intake sheet, sample dates, showroom.
 // Run `npm run smoke` (builds first). Always headless with the GPU off.
+// `node tools/smoke.mjs <word>` runs only the check groups whose label contains <word>.
+// With SMOKE_REPORT=<file>, it also writes the results there as JSON.
 // Viewports are emulated in Chromium; this is not a real phone, Safari or Firefox.
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -12,6 +14,7 @@ const root = resolve(import.meta.dirname, '..');
 const port = Number(process.env.SMOKE_PORT ?? 4510);
 const origin = `http://127.0.0.1:${port}`;
 const PHONE_WIDTHS = [320, 390, 768];
+const onlyGroups = process.argv[2];
 
 function headlessShell() {
   if (process.env.HEADLESS_SHELL) return process.env.HEADLESS_SHELL;
@@ -27,18 +30,24 @@ function headlessShell() {
 
 const failures = [];
 let passed = 0;
-function check(ok, label, detail = '') {
+let groupsRun = 0;
+function check(ok, label, detail = '', crashed = false) {
   if (ok) passed += 1;
-  else failures.push(label);
+  else failures.push({ label, crashed });
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` (${detail})` : ''}`);
 }
 
-/** Runs a group of checks; a group that throws (say, a blank page with nothing to click) counts as a failure. */
+/**
+ * Runs a group of checks; a group that throws (say, a blank page with nothing to click) counts as a failure.
+ * It is marked as a crash, since no check saw what was wrong.
+ */
 async function group(label, run) {
+  if (onlyGroups && !label.includes(onlyGroups)) return;
+  groupsRun += 1;
   try {
     await run();
   } catch (error) {
-    check(false, label, error.message.split('\n')[0]);
+    check(false, label, error.message.split('\n')[0], true);
   }
 }
 
@@ -249,7 +258,7 @@ function demosBuilt() {
   });
 }
 
-/** Answers every demo path with the site's fallback page, as Netlify does where no demos were built. */
+/** Answers every demo path with the site's own page, as a host without the demos may. */
 async function hideDemos(page) {
   const fallback = readFileSync(join(root, 'dist/index.html'), 'utf8');
   await page.route(/\/showroom\/[a-z]+\//, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: fallback }));
@@ -326,6 +335,106 @@ async function framedDemoChecks(browser) {
   await context.close();
 }
 
+const SITE_TITLE = 'SouthEast EdgeRunners';
+
+/** Waits for a demo screen to render, then reads which screen it is. Never throws, so a wrong screen fails a check. */
+async function demoScreen(target) {
+  await target.waitForFunction(() => document.querySelector('h1')?.textContent.trim(), null, { timeout: 5000 }).catch(() => {});
+  return target.evaluate(() => ({
+    path: location.pathname + location.search,
+    title: document.title,
+    heading: document.querySelector('h1')?.textContent.trim() ?? '',
+  })).catch((error) => ({ path: '', title: '', heading: `unreadable: ${error.message.split('\n')[0]}` }));
+}
+
+/** A screen of the demo itself: not this site's page (its not-found screen included) and not the demo's not-found screen. */
+const isDemoScreen = (screen, home) =>
+  screen.path.startsWith(home) && screen.heading !== '' && !screen.title.startsWith(SITE_TITLE) && !/couldn.t find|not found|nothing here/i.test(screen.heading);
+const sameScreen = (shown, expected, home) =>
+  isDemoScreen(shown, home) && shown.path === expected.path && shown.title === expected.title && shown.heading === expected.heading;
+const showScreen = (screen) => `${screen.path} "${screen.title}" / "${screen.heading}"`;
+
+/** The first visible link in the demo to another of its screens, so no module route is written down here. */
+function nextScreenLink(target, home) {
+  return target.evaluate((homePath) => {
+    const link = [...document.querySelectorAll('a[href]')].find((a) => {
+      const url = new URL(a.href);
+      return url.origin === location.origin && url.pathname.startsWith(homePath) && url.pathname !== location.pathname && a.getClientRects().length > 0;
+    });
+    return link?.getAttribute('href') ?? null;
+  }, home);
+}
+
+/** Clicks into the demo's next screen and returns it once it shows, or null when the demo offers no such link. */
+async function clickIn(target, home) {
+  const before = await demoScreen(target);
+  const href = await nextScreenLink(target, home);
+  if (!href) return null;
+  await target.locator(`a[href="${href}"]:visible`).first().click();
+  // The address changes before the next screen renders.
+  await target.waitForFunction(({ path, title, heading }) => location.pathname + location.search !== path
+    && (document.title !== title || document.querySelector('h1')?.textContent.trim() !== heading), before, { timeout: 5000 }).catch(() => {});
+  return demoScreen(target);
+}
+
+/**
+ * Each demo opened full screen: a reload where it starts, a reload after clicking in, and a deep link to that screen.
+ * Each demo routes in the browser, so without a rewrite per demo the host answers these with this site's not-found page.
+ */
+async function demoReloadChecks(browser, width) {
+  for (const pin of PINS) {
+    const tag = `${width}px, ${pin.product} full screen`;
+    const home = `/showroom/${pin.id}/`;
+    const { page, context, errors } = await newPage(browser, width);
+    await page.goto(`${origin}${home}`);
+    const start = await demoScreen(page);
+    await page.reload();
+    const startReloaded = await demoScreen(page);
+    check(sameScreen(startReloaded, start, home), `${tag}: a reload where it starts keeps its screen`, `${showScreen(start)} -> ${showScreen(startReloaded)}`);
+
+    const clicked = await clickIn(page, home);
+    await page.reload();
+    const clickedReloaded = await demoScreen(page);
+    check(clicked !== null && clicked.path !== start.path && sameScreen(clickedReloaded, clicked, home), `${tag}: a reload after clicking in keeps that screen`,
+      clicked ? `${showScreen(clicked)} -> ${showScreen(clickedReloaded)}` : 'no link to another screen');
+
+    const deep = await newPage(browser, width);
+    await deep.page.goto(`${origin}${clicked?.path ?? home}`);
+    const opened = await demoScreen(deep.page);
+    check(clicked !== null && sameScreen(opened, clicked, home), `${tag}: a deep link opens that screen`, showScreen(opened));
+    check(errors.length === 0 && deep.errors.length === 0, `${tag}: no page errors`, [...errors, ...deep.errors].join('; '));
+    await deep.context.close();
+    await context.close();
+  }
+}
+
+/** Each framed demo, reloaded inside its frame after clicking in, and its own files still served as files. */
+async function framedDemoReloadChecks(browser) {
+  const { page, context } = await newPage(browser, 1280);
+  await page.goto(`${origin}/showroom`);
+  for (const pin of PINS) {
+    const tag = `1280px, ${pin.product} in its frame`;
+    const home = `/showroom/${pin.id}/`;
+    const iframe = page.locator(`#${pin.id} iframe`);
+    await iframe.scrollIntoViewIfNeeded();
+    const frame = await (await iframe.elementHandle()).contentFrame();
+    await demoScreen(frame);
+    const clicked = await clickIn(frame, home);
+    await Promise.all([frame.waitForNavigation(), iframe.evaluate((element) => element.contentWindow.location.reload())]);
+    const reloaded = await demoScreen(frame);
+    check(clicked !== null && sameScreen(reloaded, clicked, home) && page.url() === `${origin}/showroom`, `${tag}: a reload after clicking in keeps that screen in the frame`,
+      clicked ? `${showScreen(clicked)} -> ${showScreen(reloaded)}` : 'no link to another screen');
+
+    const stamp = await page.request.get(`${origin}${home}showroom-build.json`);
+    const stampCommit = stamp.headers()['content-type']?.includes('json') ? (await stamp.json()).commit : null;
+    const script = await frame.evaluate(() => document.querySelector('script[type="module"][src]')?.getAttribute('src') ?? '');
+    const scriptType = script ? (await page.request.get(`${origin}${script}`)).headers()['content-type'] ?? '' : 'no module script';
+    check(stampCommit === pin.commit && /javascript/.test(scriptType), `${tag}: its stamp and scripts are served as files, not rewritten to a page`,
+      `stamp commit ${stampCommit}; ${script} as ${scriptType}`);
+  }
+  await context.close();
+}
+
 /** Only this site may frame a demo. Holds with or without built demos, since it is a header on every path under /showroom/. */
 async function framingChecks(browser) {
   const { page, context } = await newPage(browser, 1280);
@@ -371,6 +480,8 @@ try {
   if (demosBuilt()) {
     for (const width of [390, 1280]) await group(`${width}px: showroom checks with demos ran`, () => showroomChecks(browser, width, true));
     await group('1280px: framed demo checks ran', () => framedDemoChecks(browser));
+    for (const width of [390, 1280]) await group(`${width}px: demo reload and deep link checks ran`, () => demoReloadChecks(browser, width));
+    await group('1280px: framed demo reload checks ran', () => framedDemoReloadChecks(browser));
   } else {
     console.log('note: no pinned demos in dist/showroom, so the checks with demos did not run. Run node tools/showroom/pin.mjs, then build.');
   }
@@ -378,5 +489,7 @@ try {
   await browser.close();
   server.kill();
 }
+if (onlyGroups && groupsRun === 0) check(false, `some check group's label contains "${onlyGroups}"`, '', true);
 console.log(`\n${passed} passed, ${failures.length} failed`);
+if (process.env.SMOKE_REPORT) writeFileSync(process.env.SMOKE_REPORT, `${JSON.stringify({ passed, failures })}\n`);
 if (failures.length) process.exitCode = 1;

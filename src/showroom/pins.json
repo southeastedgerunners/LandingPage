@@ -1,0 +1,25 @@
+{
+  "modules": [
+    {
+      "id": "leads",
+      "product": "EdgeDesk.Leads",
+      "commit": "80495e527a02e454f87db8cf69b4962f54a1adbf",
+      "contractVersion": "1.1.0",
+      "builtOn": "2026-12-04"
+    },
+    {
+      "id": "booking",
+      "product": "EdgeDesk.Booking",
+      "commit": "06f353bcc04588925ec3002a44ecef1b32b54b4e",
+      "contractVersion": "1.1.0",
+      "builtOn": "2026-12-04"
+    },
+    {
+      "id": "barber",
+      "product": "EdgeDesk.Barber",
+      "commit": "1d840e82f3ab6e863f9739834df9b28513c1455f",
+      "contractVersion": null,
+      "builtOn": "2026-12-04"
+    }
+  ]
+}

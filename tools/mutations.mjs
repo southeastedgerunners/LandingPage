@@ -12,6 +12,7 @@ const LAYOUT = 'src/components/Layout.tsx';
 const APP_TEST = 'src/App.test.tsx';
 const DEMO_PAGE_TEST = 'src/pages/DemoLabPage.test.tsx';
 const SAMPLES_TEST = 'src/sampleDates.test.mjs';
+const SAMPLE_LINKS_TEST = 'src/sampleLinks.test.mjs';
 const TERMS = 'src/pages/TermsPage.tsx';
 const TERMS_TEST = 'src/pages/TermsPage.test.tsx';
 const PRIVACY_TEST = 'src/pages/PrivacyPolicyPage.test.tsx';
@@ -216,6 +217,22 @@ export const MUTATIONS = [
     find: ' Fictional demo data. Nothing you type leaves your browser.',
     replace: ' Fictional demo data.',
     tests: [DEMO_PAGE_TEST],
+  },
+  {
+    id: 'X2a',
+    rule: "a sample's credit links back to the home page",
+    file: 'public/samples/farm-2/index.html',
+    find: 'Designed by <a href="/">SouthEast EdgeRunners</a>.',
+    replace: 'Designed by SouthEast EdgeRunners.',
+    tests: [SAMPLE_LINKS_TEST],
+  },
+  {
+    id: 'X2b',
+    rule: 'the samples index links to the showroom',
+    file: 'public/samples/index.html',
+    find: '<a href="/showroom">',
+    replace: '<a href="/demo-lab">',
+    tests: [SAMPLE_LINKS_TEST],
   },
   {
     id: 'Q1a',
